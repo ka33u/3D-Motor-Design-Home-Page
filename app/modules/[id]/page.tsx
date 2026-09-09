@@ -18,20 +18,10 @@ const content:Record<string,{heading:string,items:{title:string,tag:string,text:
     {title:'导线与绝缘',tag:'参数管理',text:'记录导线规格、并绕根数和绝缘要求，保持计算输入与工艺资料一致。'},
     {title:'工艺与校核',tag:'制造协同',text:'关联绕制、嵌线和接线记录，整理方案校核结果与制造注意事项。'},
   ]},
-  testing:{heading:'让每一次测试，都能支持设计决策',items:[
-    {title:'试验计划',tag:'准备',text:'定义测试目标、工况与记录要求，关联对应样机和设计版本。'},
-    {title:'数据记录',tag:'执行',text:'组织测试记录、原始数据与异常说明，保证试验过程可追溯。'},
-    {title:'性能报告',tag:'分析',text:'汇集结果与设计预期的差异，形成下一轮改进的依据。'},
-  ]},
-  quality:{heading:'用清晰的标准，连接设计与制造',items:[
-    {title:'检验要求',tag:'标准',text:'关联图纸版本、关键尺寸与验收要求，统一检查依据。'},
-    {title:'测量记录',tag:'执行',text:'记录零件、测量方法与结果，让质量判断有据可查。'},
-    {title:'问题闭环',tag:'改进',text:'整理问题原因、纠正措施与复查记录，推动问题得到解决。'},
-  ]},
-  assembly:{heading:'从零件到整机，让装配更有序',items:[
-    {title:'物料准备',tag:'准备',text:'组织所需物料、工装和作业文件，核对装配前的准备条件。'},
-    {title:'装配流程',tag:'作业',text:'关联装配顺序、关键工序与注意事项，为现场执行提供依据。'},
-    {title:'过程记录',tag:'追溯',text:'记录装配状态、异常处理和完成检查，保留每次作业的过程信息。'},
+  toolbox:{heading:'让常用设计工具，就在手边',items:[
+    {title:'设计计算',tag:'计算工具',text:'组织电机参数、损耗与温升等常用计算入口，让方案输入与结果易于对照。'},
+    {title:'工程选型',tag:'选型参考',text:'汇集材料、绝缘、轴承与冷却方式的选型资料，关联设计约束与适用条件。'},
+    {title:'方案校核',tag:'工程校核',text:'整理尺寸、结构与工艺约束的核对项目，为设计评审提供清晰的检查依据。'},
   ]},
 };
 export function generateStaticParams(){return modules.map(m=>({id:m.id}));}

@@ -4,14 +4,14 @@ Blender 原创建模的工业车间主页。点击设备或底部模块，工程
 
 ## 已有入口
 
-| 模块 | 示例副页 |
-| --- | --- |
-| 新品管理 | `/modules/products` |
-| 设计知识库 | `/modules/knowledge` |
-| 绕组工作台 | `/modules/winding` |
-| 性能测试 | `/modules/testing` |
-| 质量检测 | `/modules/quality` |
-| 工艺装配 | `/modules/assembly` |
+| 模块 | 场景模型 | 示例副页 |
+| --- | --- | --- |
+| 新品管理 | 剖切电机样机、转子与端盖、研发看板 | `/modules/products` |
+| 设计知识库 | 资料书架、图纸阅读台 | `/modules/knowledge` |
+| 设计工具箱 | 双屏设计终端、工具墙 | `/modules/toolbox` |
+| 绕组工作台 | 绕线夹具、铜线卷盘 | `/modules/winding` |
+
+另外两处为「敬请期待」预留空间：后方使用不透明帘幕与顶篷，左前方使用封闭安全隔离墙与顶盖，并设置警示护栏。两处都不配置链接或人物到达点，不能点击进入，人物寻路会绕开。旧的性能测试、质量检测、工艺装配入口已移除。
 
 副页目前是标明演示内容的入口页，没有接入业务数据库。
 
@@ -38,13 +38,15 @@ npm run dev -- --host 127.0.0.1 --port 5173
 
 ## 3D 源文件
 
-可编辑的 `Motor_Workshop.blend` 和完整建模脚本在项目同级 `motor-world-assets/` 中。
+可编辑的 `Motor_Workshop.blend` 和完整建模脚本随仓库放在 `blender/` 中，重建方法见 `blender/README.md`。`new-products-detail.png` 为新品管理模型的独立近景预览。新品样机包含剖切机壳、叠片、铜绕组、转子、带键输出轴、分离轴承端盖，以及样件托盘和研发阶段看板。
 
-网页载入 `public/models/workshop.glb` 与 `public/models/engineer.glb`，约 4.5 MB，总计 89 个网格，无外部纹理或 CDN 资源依赖。
+网页载入 `public/models/workshop.glb` 与 `public/models/engineer.glb`，合计约 13.7 MB、98 个网格，无外部纹理或 CDN 资源依赖。实体中文标牌已转换为网格，不需要浏览器加载字体。
 
 Blender 场景使用 Z 向上，网页使用 Y 向上，坐标转换为 `(x, z, -y)`。每个设备网格的 `module` 属性与 `lib/modules.ts` 的 id 对应。人物使用四个独立手臂和腿部枢轴，网页驱动行走动画。
 
 如调整设备位置，同时更新 `lib/modules.ts` 中的 `position`、`arrival`、`label`，以及 `lib/navigation.ts` 内的障碍区域。寻路使用带 0.30m 角色净空的 A*，禁止对角穿越设备角点。
+
+后续开放预留空间时，在建模脚本中替换相应的 `closed_area`，从 `reservedZones` 移除该区域，并在 `ModuleId`、`modules`、主页图标映射中增加真实模块与网址；更新障碍范围和到达点后重新导出、验证。仅修改「敬请期待」文字不会开放入口。场景点击会检测最近的可见表面，避免穿过帘幕或隔离墙误选后方模型。
 
 ## 检查与构建
 
@@ -54,4 +56,4 @@ npx tsc --noEmit
 npm run build
 ```
 
-验证覆盖所有模块两两通行、中途改道、非法目标、GLB 坐标与尺寸、点击模块元数据及人物枢轴。未进行浏览器自动化交互测试。
+验证覆盖四个模块两两通行、中途改道、非法目标、GLB 坐标与尺寸、点击模块元数据及人物枢轴；同时检查预留空间不可通行、墙面与顶盖不透明且阻挡点击。已在浏览器检查完整设备显示、直接点击设计工具箱模型、人物到达、副页跳转及封闭区不触发入口。材质与相机回归测试防止设备消失和初始取景裁切，并覆盖桌面、较矮窗口和手机尺寸。

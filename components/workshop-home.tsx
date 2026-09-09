@@ -1,12 +1,12 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDownRight, ArrowRight, RotateCcw, Plus, Minus, MoveUpRight, MousePointer2, Footprints, Box, BookOpen, Orbit, Activity, ScanLine, Wrench, X, LoaderCircle, Move, ChevronRight, Hexagon } from 'lucide-react';
+import { ArrowDownRight, ArrowRight, RotateCcw, Plus, Minus, MoveUpRight, MousePointer2, Footprints, Box, BookOpen, Orbit, Wrench, LockKeyhole, X, LoaderCircle, Move, ChevronRight, Hexagon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { modules, type ModuleId } from '@/lib/modules';
+import { modules, reservedZones, type ModuleId, type ZoneId } from '@/lib/modules';
 import type { WorkshopAPI, JourneyState } from '@/lib/workshop-engine';
-const icons={products:Box,knowledge:BookOpen,winding:Orbit,testing:Activity,quality:ScanLine,assembly:Wrench};
+const icons={products:Box,knowledge:BookOpen,toolbox:Wrench,winding:Orbit};
 export default function WorkshopHome(){
-  const host=useRef<HTMLDivElement>(null),api=useRef<WorkshopAPI|null>(null),labels=useRef(new Map<ModuleId,HTMLElement>());
+  const host=useRef<HTMLDivElement>(null),api=useRef<WorkshopAPI|null>(null),labels=useRef(new Map<ZoneId,HTMLElement>());
   const [ready,setReady]=useState(false),[error,setError]=useState(''),[percent,setPercent]=useState(0);
   const [selected,setSelected]=useState<ModuleId|null>(null),[journey,setJourney]=useState<JourneyState>('idle');
   const current=modules.find(m=>m.id===selected);
@@ -30,7 +30,7 @@ export default function WorkshopHome(){
       <div className="header-end"><span className="live-label"><i/>交互漫游</span><span className="avatar">研</span></div>
     </header>
     <section className="scene-section" aria-label="研发车间互动场景">
-      <div className="scene-heading"><p className="eyebrow">EXPLORE THE WORKSHOP <span>01 — 06</span></p><h1>研发，从这里开始<span>。</span></h1><p className="scene-intro">点击一台设备，跟随工程师前往工作空间。</p></div>
+      <div className="scene-heading"><p className="eyebrow">EXPLORE THE WORKSHOP <span>04 OPEN · 02 COMING SOON</span></p><h1>研发，从这里开始<span>。</span></h1><p className="scene-intro">点击一台设备，跟随工程师前往工作空间。</p></div>
       <div className="view-caption"><span className="orientation-icon">↗</span><div>电机研发车间<small>ISOMETRIC VIEW / 3D</small></div></div>
       <div className="scene-host" ref={host}>
         <div className="scene-labels" aria-label="设备入口">
@@ -39,6 +39,11 @@ export default function WorkshopHome(){
             aria-label={`走到${m.title}`} aria-pressed={selected===m.id} onClick={()=>select(m.id)}>
             <span className="pin-number">{m.number}</span><span className="pin-title">{m.title}</span><ArrowDownRight size={13}/><span className="pin-stem"/>
           </button>)}
+          {reservedZones.map(zone=><div key={zone.id} data-zone={zone.id}
+            ref={el=>{if(el)labels.current.set(zone.id,el);else labels.current.delete(zone.id);}}
+            className="scene-label reserved-label" style={{opacity:0}} role="note" aria-label={`${zone.title}，${zone.description}`}>
+            <LockKeyhole size={13}/><span>{zone.title}</span><small>{zone.description}</small><span className="pin-stem"/>
+          </div>)}
         </div>
       </div>
       {!ready&&!error&&<div className="loading-panel" role="status"><LoaderCircle className="spin" size={23}/><strong>正在打开研发车间</strong><span>载入设备与工程师 · {percent}%</span><div className="loading-track"><i style={{width:`${percent}%`}}/></div></div>}
@@ -52,7 +57,7 @@ export default function WorkshopHome(){
       {current&&journey==='arrived'&&<article className="arrival-card" aria-label={`${current.title}入口`}>
         <div className="arrival-top"><span><i/>已到达目的地</span><Button size="icon-sm" variant="ghost" aria-label="关闭入口卡片" onClick={()=>api.current?.cancel()}><X/></Button></div>
         <div className="arrival-heading"><span className="arrival-number">{current.number}</span><div><p className="eyebrow">{current.english}</p><h2>{current.title}</h2></div></div>
-        <p className="arrival-description">{current.description}</p>
+        <p className="arrival-description">{current.description}</p><p className="model-correspondence">{current.modelDescription}</p>
         <div className="feature-tags">{current.features.map(f=><span key={f}>{f}</span>)}</div>
         <a className="enter-link" href={current.href}>进入{current.title}<MoveUpRight size={18}/></a>
       </article>}
@@ -72,7 +77,7 @@ export default function WorkshopHome(){
           <button key={m.id} className={`dock-module ${active?'active':''}`} disabled={!ready} aria-pressed={active} onClick={()=>select(m.id)}><span className="dock-icon"><Icon size={20}/></span><span>{m.title}</span><small>{m.number}</small>{active&&<i/>}</button>;
         })}
       </nav>
-      <span className="dock-end">连接想法<br/>与制造</span>
+      <span className="dock-end upcoming-caption"><LockKeyhole size={14}/><span>更多空间<br/>筹备中</span></span>
     </footer>
   </main>;
 }

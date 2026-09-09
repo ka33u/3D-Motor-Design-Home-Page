@@ -1,0 +1,18 @@
+# Blender 场景源文件
+
+- `Motor_Workshop.blend`：可编辑的完整车间，包含四个开放模块和两个封闭预留空间。
+- `build_workshop.py`：原创建模与导出脚本。
+- `workshop-preview.png`：完整车间预览。
+- `new-products-detail.png`：新品管理剖切样机近景。
+
+在仓库根目录执行（需要 Blender 4.3 或更高版本）：
+
+```sh
+blender --background --factory-startup --python blender/build_workshop.py -- --render --detail
+```
+
+macOS 安装版可将 `blender` 替换为 `/Applications/Blender.app/Contents/MacOS/Blender`。脚本使用 macOS 的黑体字体；在其他系统运行时，请将脚本中的 `CJK` 字体路径改为本机可用的中文字体。
+
+脚本将更新本目录中的 Blender 文件、预览图和仓库的 `public/models/*.glb`。手动编辑 `.blend` 后请先另存备份，再重新运行脚本。
+
+网站模块地址在 `lib/modules.ts` 中配置。变更设备位置时，还需同步更新模块的标签、到达点及 `lib/navigation.ts` 中的障碍范围。

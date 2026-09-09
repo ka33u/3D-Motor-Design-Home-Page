@@ -2,13 +2,12 @@
  * Diagonal corner cutting is forbidden; simplification preserves clearance. */
 export type Point = [number, number];
 export const obstacles = [
-  [-3.4,1.05,-1.8,1.65],
-  [-9.95,-4.65,-6.95,-3.72],
-  [-1.28,2.2,-6.8,-3.6],
-  [4.68,10.08,-7.45,-3.63],
-  [4.52,9.12,2.20,4.48],
-  [-8.93,-7.05,2.75,7.16],
-  [-6.67,-4.97,2.96,4.91],
+  [-3.4,1.35,-1.8,1.95], // Prototype motor and development board
+  [-9.95,-4.65,-6.8,-3.62], // Knowledge shelves, desk and stool
+  [4.68,9.35,-6.75,-3.65], // CAD console and tool wall
+  [4.52,9.12,2.20,4.48], // Winding bench and winding jig
+  [-1.52,2.12,-6.72,-3.32], // Closed curtain cell including its front barrier
+  [-9.55,-5.09,2.49,6.22], // Closed safety enclosure including its front barrier
   [-10.3,-9.7,7.0,7.6],[-10.3,-9.7,-7.8,-7.2],
   [9.8,10.4,-7.6,-7.0],[9.7,10.3,5.6,6.2],[.9,1.5,7.3,7.9],
 ] as const;

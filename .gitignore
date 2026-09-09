@@ -38,3 +38,8 @@ next-env.d.ts
 /work/
 
 *.tsbuildinfo
+
+# Blender backups and local render logs
+/blender/*.blend[0-9]*
+/blender/*.log
+/blender/__pycache__/

@@ -2,20 +2,23 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { modules, type ModuleId } from './modules';
+import { modules, sceneMarkers, getModule, type ModuleId, type ZoneId } from './modules';
 import { findPath, type Point } from './navigation';
+import { cloneMeshMaterials } from './model-materials';
+import { frameWorkshop } from './camera-framing';
 export type JourneyState = 'idle' | 'walking' | 'arrived';
 export interface WorkshopAPI { select:(id:ModuleId)=>void; reset:()=>void; zoom:(factor:number)=>void; cancel:()=>void; dispose:()=>void }
 export interface Callbacks {
   onReady:()=>void; onError:(message:string)=>void;
   onJourney:(state:JourneyState,id:ModuleId|null)=>void;
   onProgress:(percent:number)=>void;
-  labels:Map<ModuleId,HTMLElement>;
+  labels:Map<ZoneId,HTMLElement>;
 }
 export function createWorkshop(host:HTMLElement,cb:Callbacks):WorkshopAPI {
   let disposed=false,ready=false,selected:ModuleId|null=null,hovered:ModuleId|null=null;
   let journey:JourneyState='idle',path:Point[]=[],walkTime=0,frame=0;
   const scene=new THREE.Scene();
+  const modelBounds=new THREE.Box3(new THREE.Vector3(-11,-.65,-8.55),new THREE.Vector3(11,6,8.55));
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.8));
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -33,8 +36,8 @@ export function createWorkshop(host:HTMLElement,cb:Callbacks):WorkshopAPI {
   controls.mouseButtons={LEFT:THREE.MOUSE.ROTATE,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.ROTATE};
   const pmrem=new THREE.PMREMGenerator(renderer);const room=new RoomEnvironment();
   const env=pmrem.fromScene(room,.06);scene.environment=env.texture;scene.environmentIntensity=.42;room.dispose();pmrem.dispose();
-  const hemi=new THREE.HemisphereLight('#e9f6ff','#9ea7a3',2.1);scene.add(hemi);
-  const sun=new THREE.DirectionalLight('#fff1dc',4.2);sun.position.set(-8,20,12);sun.castShadow=true;
+  const hemi=new THREE.HemisphereLight('#e9f6ff','#9ea7a3',1.8);scene.add(hemi);
+  const sun=new THREE.DirectionalLight('#fff1dc',3.4);sun.position.set(-8,20,12);sun.castShadow=true;
   sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-17,right:17,top:17,bottom:-17,near:1,far:65});
   sun.shadow.bias=-.0002;sun.shadow.normalBias=.025;sun.shadow.radius=3;scene.add(sun);
   const fill=new THREE.DirectionalLight('#dceeff',1.4);fill.position.set(12,10,-8);scene.add(fill);
@@ -43,7 +46,7 @@ export function createWorkshop(host:HTMLElement,cb:Callbacks):WorkshopAPI {
   const pointer=new THREE.Vector2(),raycaster=new THREE.Raycaster();let workshop:THREE.Group,engineer:THREE.Object3D|undefined;
   const character=new THREE.Group();character.position.set(3,.065,6.1);scene.add(character);
   const limbs:Record<string,THREE.Object3D>={};
-  const selectable:THREE.Object3D[]=[];const materials=new Map<ModuleId,THREE.MeshStandardMaterial[]>();
+  const pickableGeometry:THREE.Object3D[]=[];const materials=new Map<ModuleId,THREE.MeshStandardMaterial[]>();
   const shadowDisk=new THREE.Mesh(new THREE.CircleGeometry(.42,40),new THREE.MeshBasicMaterial({color:'#284947',transparent:true,opacity:.12,depthWrite:false}));
   shadowDisk.rotation.x=-Math.PI/2;shadowDisk.position.y=.018;character.add(shadowDisk);
   const ring=new THREE.Mesh(new THREE.RingGeometry(.42,.49,64),new THREE.MeshBasicMaterial({color:'#f2a23b',side:THREE.DoubleSide,transparent:true,opacity:.92,depthWrite:false}));
@@ -79,20 +82,18 @@ export function createWorkshop(host:HTMLElement,cb:Callbacks):WorkshopAPI {
   ]).then(([building,person])=>{
     if(disposed){disposeObject(building.scene);disposeObject(person.scene);return;}
     workshop=building.scene;workshop.traverse(o=>{
-      if(!(o instanceof THREE.Mesh))return;o.castShadow=true;o.receiveShadow=true;
+      if(!(o instanceof THREE.Mesh))return;o.castShadow=true;o.receiveShadow=true;pickableGeometry.push(o);
       const id=o.userData.module as ModuleId;
       if(modules.some(m=>m.id===id)){
-        selectable.push(o);const mats=Array.isArray(o.material)?o.material:[o.material];
-        o.material=mats.map(m=>m.clone());
-        for(const mat of o.material){if(mat instanceof THREE.MeshStandardMaterial){if(!materials.has(id))materials.set(id,[]);materials.get(id)!.push(mat);}}
+        for(const mat of cloneMeshMaterials(o)){if(mat instanceof THREE.MeshStandardMaterial){if(!materials.has(id))materials.set(id,[]);materials.get(id)!.push(mat);}}
       }
-    });scene.add(workshop);
+    });scene.add(workshop);modelBounds.setFromObject(workshop,true);fitFrame();
     engineer=person.scene;engineer.traverse(o=>{if(o instanceof THREE.Mesh){o.castShadow=true;o.receiveShadow=true;}if(/^(Left|Right)(Arm|Leg)$/.test(o.name))limbs[o.name]=o;});
     character.add(engineer);ready=true;cb.onProgress(100);cb.onReady();
   }).catch(()=>{if(!disposed)cb.onError('场景加载失败。请刷新重试，或直接进入下方模块。');});
   function pick(e:PointerEvent):ModuleId|null {
     const rect=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);
-    raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObjects(selectable,false)[0];return hit?(hit.object.userData.module as ModuleId):null;
+    raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObjects(pickableGeometry,false)[0];return hit?getModule(hit.object.userData.module)?.id??null:null;
   }
   let down={x:0,y:0,time:0},dragging=false;
   const onDown=(e:PointerEvent)=>{down={x:e.clientX,y:e.clientY,time:performance.now()};dragging=false;};
@@ -105,8 +106,23 @@ export function createWorkshop(host:HTMLElement,cb:Callbacks):WorkshopAPI {
   const onContext=(e:Event)=>e.preventDefault();renderer.domElement.addEventListener('contextmenu',onContext);
   const onLost=(e:Event)=>{e.preventDefault();cb.onError('3D 显示暂时中断，请刷新恢复。下方入口仍可直接使用。');};renderer.domElement.addEventListener('webglcontextlost',onLost);
   let width=1,height=1;
-  const resize=()=>{width=Math.max(host.clientWidth,1);height=Math.max(host.clientHeight,1);const aspect=width/height;const h=Math.max(19.8,32/aspect);
-    camera.left=-h*aspect/2;camera.right=h*aspect/2;camera.top=h/2;camera.bottom=-h/2;camera.updateProjectionMatrix();renderer.setSize(width,height);};
+  const fitFrame=()=>{
+    const rect=host.getBoundingClientRect();
+    const heading=host.parentElement?.querySelector('.scene-heading')?.getBoundingClientRect();
+    const status=host.parentElement?.querySelector('.journey-status')?.getBoundingClientRect();
+    const toolbar=host.parentElement?.querySelector('.scene-tools')?.getBoundingClientRect();
+    // In a short, wide window the scene fits beside the heading, instead of
+    // sacrificing most of its height to space beneath a heading on the left.
+    const besideHeading=width>=850&&width/height>2;
+    frameWorkshop(camera,modelBounds,width,height,{
+      top:besideHeading?18:Math.min(height*.35,Math.max(18,(heading?.bottom??rect.top)-rect.top+14)),
+      bottom:besideHeading?48:Math.min(height*.25,Math.max(18,rect.bottom-(status?.top??rect.bottom)+12)),
+      left:besideHeading?Math.min(width*.35,Math.max(18,(heading?.right??rect.left)-rect.left+20)):18,
+      right:Math.min(width*.15,Math.max(18,rect.right-(toolbar?.left??rect.right)+12)),
+    });
+  };
+  const resize=()=>{width=Math.max(host.clientWidth,1);height=Math.max(host.clientHeight,1);fitFrame();renderer.setSize(width,height);};
+  controls.addEventListener('change',fitFrame);
   const observer=new ResizeObserver(resize);observer.observe(host);resize();
   const clock=new THREE.Clock();const q=new THREE.Quaternion();const up=new THREE.Vector3(0,1,0);const project=new THREE.Vector3();
   let progressClock=0,totalDistance=0,traveled=0;
@@ -128,13 +144,13 @@ export function createWorkshop(host:HTMLElement,cb:Callbacks):WorkshopAPI {
     }
     if(engineer)engineer.position.y=journey==='walking'&&!reduced?Math.abs(Math.sin(walkTime*11))*.045:Math.sin(walkTime*1.7)*.006;
     ring.scale.setScalar(reduced?1:1+Math.sin(walkTime*3)*.07);
-    for(const m of modules){const el=cb.labels.get(m.id);if(!el)continue;project.set(...m.label).project(camera);el.style.transform=`translate(-50%, -100%) translate(${(project.x*.5+.5)*width}px,${(-project.y*.5+.5)*height}px)`;
-      el.style.opacity=ready&&Math.abs(project.x)<.95&&Math.abs(project.y)<.94?'1':'0';el.style.pointerEvents=ready?'auto':'none';}
+    for(const m of sceneMarkers){const el=cb.labels.get(m.id);if(!el)continue;project.set(...m.label).project(camera);el.style.transform=`translate(-50%, -100%) translate(${(project.x*.5+.5)*width}px,${(-project.y*.5+.5)*height}px)`;
+      el.style.opacity=ready&&Math.abs(project.x)<.95&&Math.abs(project.y)<.94?'1':'0';el.style.pointerEvents=ready&&m.status==='open'?'auto':'none';}
     renderer.render(scene,camera);
   };tick();
-  return {select,cancel,reset:()=>{camera.position.copy(homePosition);controls.target.copy(homeTarget);camera.zoom=1;camera.updateProjectionMatrix();controls.update();},
+  return {select,cancel,reset:()=>{camera.position.copy(homePosition);controls.target.copy(homeTarget);camera.zoom=1;controls.update();fitFrame();},
     zoom:factor=>{camera.zoom=THREE.MathUtils.clamp(camera.zoom*factor,.75,2.5);camera.updateProjectionMatrix();},
-    dispose:()=>{disposed=true;cancelAnimationFrame(frame);observer.disconnect();controls.dispose();renderer.domElement.removeEventListener('pointerdown',onDown);renderer.domElement.removeEventListener('pointermove',onMove);renderer.domElement.removeEventListener('pointerup',onUp);renderer.domElement.removeEventListener('contextmenu',onContext);renderer.domElement.removeEventListener('webglcontextlost',onLost);disposeObject(scene);dotGeometry.dispose();routeMaterial.dispose();env.dispose();renderer.dispose();renderer.domElement.remove();}
+    dispose:()=>{disposed=true;cancelAnimationFrame(frame);observer.disconnect();controls.removeEventListener('change',fitFrame);controls.dispose();renderer.domElement.removeEventListener('pointerdown',onDown);renderer.domElement.removeEventListener('pointermove',onMove);renderer.domElement.removeEventListener('pointerup',onUp);renderer.domElement.removeEventListener('contextmenu',onContext);renderer.domElement.removeEventListener('webglcontextlost',onLost);disposeObject(scene);dotGeometry.dispose();routeMaterial.dispose();env.dispose();renderer.dispose();renderer.domElement.remove();}
   };
 }
 function disposeObject(root:THREE.Object3D){

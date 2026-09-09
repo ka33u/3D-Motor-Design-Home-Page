@@ -2,8 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { Box3, Vector3 } from 'three';
-import { modules } from '../lib/modules.ts';
+import { Box3, Vector3, Raycaster } from 'three';
+import { modules, reservedZones, getModule } from '../lib/modules.ts';
+import { walkable, findPath } from '../lib/navigation.ts';
+import { cloneMeshMaterials } from '../lib/model-materials.ts';
 async function load(name){const buffer=await readFile(new URL(`../public/models/${name}.glb`,import.meta.url));return (await new GLTFLoader().parseAsync(buffer.buffer.slice(buffer.byteOffset,buffer.byteOffset+buffer.byteLength),'')).scene;}
 test('Blender export is correctly oriented, bounded, and includes all clickable stations',async()=>{
   const scene=await load('workshop');scene.updateMatrixWorld(true);const box=new Box3().setFromObject(scene,true);
@@ -18,4 +20,50 @@ test('Engineer has usable limb pivots, stays upright, and faces local +Z',async(
   for(const name of ['LeftLeg','RightLeg','LeftArm','RightArm']){const limb=model.getObjectByName(name);assert.ok(limb,name);assert.ok(limb.children.length>1);assert.ok(Math.abs(limb.rotation.x)<.001);limb.rotation.x=.5;}
   model.updateMatrixWorld(true);const walking=new Box3().setFromObject(model,true);assert.ok(walking.max.y<2.1);assert.ok(walking.min.y>-.05);
   const nose=model.getObjectByName('Nose');assert.ok(nose.getWorldPosition(new Vector3()).z>0,'visual forward matches steering direction');
+});
+test('All four active stations remain drawable and raycastable after highlight material setup',async()=>{
+  const scene=await load('workshop');scene.updateMatrixWorld(true);
+  for(const module of modules){
+    const meshes=[];
+    scene.traverse(o=>{
+      if(o.isMesh&&o.userData.module===module.id){
+        cloneMeshMaterials(o);meshes.push(o);
+        // The renderer only draws grouped geometry when material is an array.
+        assert.ok(!Array.isArray(o.material)||o.geometry.groups.length>0,`${o.name} must have a drawable material/group combination`);
+      }
+    });
+    const ray=new Raycaster(new Vector3(module.position[0],10,module.position[1]),new Vector3(0,-1,0));
+    assert.ok(ray.intersectObjects(meshes,false).length>0,`${module.title} must still respond to a click ray`);
+  }
+});
+test('Only the four requested workspaces are destinations; reserved cells cannot be entered',()=>{
+  assert.deepEqual(modules.map(m=>m.id),['products','knowledge','toolbox','winding']);
+  for(const id of ['testing','quality','assembly',...reservedZones.map(z=>z.id)])assert.equal(getModule(id),undefined);
+  for(const zone of reservedZones){
+    assert.equal('href' in zone,false);assert.equal('arrival' in zone,false);
+    assert.equal(walkable(zone.position),false);
+    assert.deepEqual(findPath([0,6.6],zone.position),[]);
+  }
+});
+test('Reserved Blender cells have opaque walls and roofs that intercept clicks from above and from every side',async()=>{
+  const scene=await load('workshop');scene.updateMatrixWorld(true);
+  const allMeshes=[];scene.traverse(o=>{if(o.isMesh)allMeshes.push(o);});
+  for(const zone of reservedZones){
+    const root=scene.getObjectByName(`station_${zone.id}`);assert.ok(root);
+    assert.equal(root.userData.availability,'coming_soon');
+    const meshes=[];root.traverse(o=>{if(o.isMesh){meshes.push(o);for(const m of Array.isArray(o.material)?o.material:[o.material]){assert.equal(m.transparent,false);assert.equal(m.opacity,1);}}});
+    const [x,z]=zone.position;
+    // Nine distributed samples check that the entire central roof blocks an overhead view.
+    for(const dx of [-1,0,1])for(const dz of [-.8,0,.8]){
+      const hit=new Raycaster(new Vector3(x+dx,3.2,z+dz),new Vector3(0,-1,0)).intersectObjects(allMeshes,false)[0];
+      assert.ok(hit,`${zone.id} roof sample ${dx},${dz}`);
+      assert.equal(hit.object.userData.module,zone.id);
+      assert.ok(hit.point.y>2.25,`${zone.id} roof must be above the interior`);
+      assert.equal(getModule(hit.object.userData.module),undefined,'opaque cells must not activate a station behind them');
+    }
+    for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
+      const ray=new Raycaster(new Vector3(x+dx*5,1.2,z+dz*5),new Vector3(-dx,0,-dz));
+      assert.ok(ray.intersectObjects(meshes,false).length>0,`${zone.id} must close its ${dx},${dz} side`);
+    }
+  }
 });
