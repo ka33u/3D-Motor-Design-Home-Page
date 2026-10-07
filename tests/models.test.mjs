@@ -21,7 +21,7 @@ test('Engineer has usable limb pivots, stays upright, and faces local +Z',async(
   model.updateMatrixWorld(true);const walking=new Box3().setFromObject(model,true);assert.ok(walking.max.y<2.1);assert.ok(walking.min.y>-.05);
   const nose=model.getObjectByName('Nose');assert.ok(nose.getWorldPosition(new Vector3()).z>0,'visual forward matches steering direction');
 });
-test('All four active stations remain drawable and raycastable after highlight material setup',async()=>{
+test('All five active stations remain drawable and raycastable after highlight material setup',async()=>{
   const scene=await load('workshop');scene.updateMatrixWorld(true);
   for(const module of modules){
     const meshes=[];
@@ -36,9 +36,9 @@ test('All four active stations remain drawable and raycastable after highlight m
     assert.ok(ray.intersectObjects(meshes,false).length>0,`${module.title} must still respond to a click ray`);
   }
 });
-test('Only the four requested workspaces are destinations; reserved cells cannot be entered',()=>{
-  assert.deepEqual(modules.map(m=>m.id),['products','knowledge','toolbox','winding']);
-  for(const id of ['testing','quality','assembly',...reservedZones.map(z=>z.id)])assert.equal(getModule(id),undefined);
+test('Only the five requested workspaces are destinations; reserved cells cannot be entered',()=>{
+  assert.deepEqual(modules.map(m=>m.id),['products','knowledge','toolbox','winding','decision']);
+  for(const id of ['testing','quality','assembly','future_north',...reservedZones.map(z=>z.id)])assert.equal(getModule(id),undefined);
   for(const zone of reservedZones){
     assert.equal('href' in zone,false);assert.equal('arrival' in zone,false);
     assert.equal(walkable(zone.position),false);
@@ -66,4 +66,13 @@ test('Reserved Blender cells have opaque walls and roofs that intercept clicks f
       assert.ok(ray.intersectObjects(meshes,false).length>0,`${zone.id} must close its ${dx},${dz} side`);
     }
   }
+});
+
+test('Decision platform replaces the northern enclosure and has an accessible visitor stop',async()=>{
+  const scene=await load('workshop');
+  assert.equal(scene.getObjectByName('station_future_north'),undefined);
+  const station=scene.getObjectByName('station_decision');assert.ok(station);assert.equal(station.userData.availability,'open');
+  const module=getModule('decision');assert.equal(module.title,'电机智造数据与决策平台');assert.equal(module.href,'/modules/decision');
+  assert.equal(walkable(module.arrival),true);assert.equal(walkable(module.position),false);
+  assert.deepEqual(reservedZones.map(z=>z.id),['future_west']);
 });

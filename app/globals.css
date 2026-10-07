@@ -22,7 +22,7 @@
 /* On phones, compact pins keep the equipment itself visible. */
 @media(max-width:700px){.scene-label .pin-title{display:none}.scene-label.is-selected .pin-title{display:inline}.scene-label{padding:3px}.scene-label.is-selected{padding-right:7px}}
 
-/* Four active workspaces; two opaque, non-interactive future cells. */
+/* Active workspaces and an opaque, non-interactive future cell. */
 .module-dock .dock-module{max-width:214px}
 .reserved-label{gap:7px;background:#eceee7eb;border:1px dashed #aab3a5;color:#6d7869;box-shadow:none;cursor:default;pointer-events:none!important}
 .reserved-label>svg{color:#8a9480}
@@ -32,3 +32,14 @@
 .model-correspondence{font-size:11px;color:#9ca98d;line-height:1.6;margin-top:7px}
 .upcoming-caption{display:flex;align-items:center;gap:9px;color:#a4ad94}
 @media(max-width:700px){.reserved-label>small{display:none}.reserved-label{font-size:10px;padding:4px 6px}.reserved-label>svg{display:block;width:11px;height:11px}.scene-heading .eyebrow span{font-size:8px;margin-left:5px;letter-spacing:.7px}.module-dock{gap:5px}.module-dock .dock-module{flex:0 0 calc((100% - 15px)/4);min-width:0}.dock-module>span:not(.dock-icon){font-size:11px}}
+
+/* Full platform name remains readable in the scene, dock and arrival card. */
+.scene-label.long-label .pin-title{max-width:156px;white-space:normal;line-height:1.5;text-align:left}
+.dock-module.long-module>span:not(.dock-icon){max-width:150px;white-space:normal;line-height:1.5;text-align:left}
+.arrival-heading>div{min-width:0}.arrival-heading h2{overflow-wrap:anywhere;line-height:1.45}
+.enter-link{gap:12px;line-height:1.6}.journey-status{max-width:calc(100% - 80px)}
+.module-title{min-width:0}.module-title h1{overflow-wrap:anywhere}.module-big-number{flex-shrink:0}
+@media(max-width:1100px){.module-dock .dock-module{min-width:0;padding-left:8px;padding-right:8px}.dock-module.long-module .dock-icon{display:none}}
+@media(max-width:700px){.module-dock{overflow-x:auto;justify-content:flex-start;padding:3px 2px 6px}.module-dock .dock-module{flex:0 0 102px;min-width:102px}.module-dock .dock-module.long-module{flex-basis:166px}.dock-module>span:not(.dock-icon){font-size:12px}.scene-label.long-label.is-selected .pin-title{max-width:142px}.module-hero{position:relative}.module-title h1{font-size:clamp(28px,6vw,35px)}.module-big-number{font-size:64px;letter-spacing:-5px}.module-title .eyebrow{overflow-wrap:anywhere}.enter-link{font-size:13px}}
+
+.dock-module.long-module>span:not(.dock-icon)>span{display:block}

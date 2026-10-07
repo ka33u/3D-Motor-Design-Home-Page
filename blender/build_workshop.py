@@ -382,7 +382,7 @@ for i,txt in enumerate(['INPUT','MODEL','CHECK']):
     box('Workflow tile',(5.74+i*1.01,6.326,1.73),(.81,.035,.47),'blue',.025)
     textmesh(txt,(5.74+i*1.01,6.299,1.70),.11,'white',(math.pi/2,0,0))
 
-# 05 / Reserved area: opaque floor-to-ceiling curtain enclosure with canopy.
+# Remaining reserved cell: opaque safety enclosure.
 def closed_area(x,y,w,d,h,kind):
     pad(x,y,w+.38,d+.38,'')
     for xx in [x-w/2,x+w/2]:
@@ -427,7 +427,65 @@ def closed_area(x,y,w,d,h,kind):
     box('Barrier rail',(x,y-d/2-.42,.9),(w*.81,.095,.18),'yellow',.008)
     for i in range(12):
         o=box('Hazard stripe',(x-w*.37+i*w*.067,y-d/2-.474,.9),(.09,.008,.19),'dark',0);o.rotation_euler[1]=-.37
-CURRENT='future_north';closed_area(.3,5.25,3.4,2.7,2.48,'curtain')
+# 05 / Motor manufacturing data and decision platform: an open command center.
+CURRENT='decision';pad(.3,5.25,3.78,3.08,'05')
+# Dark display wall with a full Chinese identity and diagrammatic demo screens.
+box('Decision center display wall',(-.12,6.35,1.68),(2.78,.18,2.97),'blue',.045)
+for xx in [-1.33,1.09]:
+    box('Display wall support',(xx,6.38,.19),(.30,.52,.28),'dark',.02)
+box('Decision center fascia',(-.12,6.239,2.94),(2.62,.04,.34),'dark',.017)
+textmesh('电机智造数据与决策平台',(-.12,6.21,2.897),.19,'white',(math.pi/2,0,0))
+for xx,ww in [(-.78,1.19),(.54,1.18)]:
+    box('Dashboard bezel',(xx,6.224,2.08),(ww,.075,1.22),'dark',.025)
+    box('Dashboard glass',(xx,6.178,2.08),(ww-.09,.016,1.11),'screen',.008)
+# Connected process nodes show production data moving from station to station.
+textmesh('PRODUCTION',(-.78,6.16,2.47),.084,'cyan',(math.pi/2,0,0))
+for r in range(2):
+    for c in range(3):
+        xx=-1.13+c*.35;zz=2.20-r*.35
+        box('Manufacturing data node',(xx,6.146,zz),(.21,.02,.15),'blue',.015)
+        box('Data node indicator',(xx,6.13,zz+.025),(.11,.014,.02),'cyan',.002)
+        if c<2:pipe('Production data connection',[(xx+.12,6.148,zz),(xx+.22,6.148,zz)],.013,'cyan')
+pipe('Production flow return',[(-.40,6.148,2.2),(-.26,6.148,2.2),(-.26,6.148,1.85),(-.39,6.148,1.85)],.013,'yellow')
+# An illustrative trend and a comparison plot, without fabricated live KPI values.
+textmesh('ANALYTICS',(.54,6.16,2.47),.084,'cyan',(math.pi/2,0,0))
+for zz in [2.12,2.23,2.34]:box('Trend grid',(.55,6.155,zz),(.96,.01,.005),'steel',0)
+pipe('Decision trend line',[(.09+i*.039,6.139,2.12+.045*math.sin(i*.7)+i*.006) for i in range(24)],.012,'cyan')
+for i,h in enumerate([.16,.24,.20,.31,.27,.36]):
+    box('Comparative chart bar',(.15+i*.155,6.14,1.71+h/2),(.084,.025,h),'yellow' if i==3 else 'cyan',.004)
+textmesh('DATA  /  INSIGHT  /  DECISION',(-.12,6.231,1.20),.106,'white',(math.pi/2,0,0))
+# Server rack with vented drawers and connected status indicators.
+box('Data server cabinet',(1.64,5.68,1.16),(.64,.91,2.15),'dark',.043)
+box('Server front surround',(1.64,5.208,1.22),(.57,.04,1.87),'steel',.018)
+for i in range(6):
+    zz=.47+i*.264
+    box('Server drawer',(1.64,5.178,zz),(.49,.045,.217),'blue',.008)
+    for j in range(5):box('Server cooling vent',(1.55,5.149,zz-.068+j*.03),(.24,.012,.009),'dark',0)
+    cyl('Server status indicator',(1.815,5.143,zz+.023),.017,.012,'cyan','y',12)
+textmesh('DATA',(1.64,5.143,2.055),.12,'white',(math.pi/2,0,0))
+pipe('Console data cable',[(1.6,5.63,.11),(1.4,4.62,.11),(.93,4.63,.11),(.93,4.63,.95)],.025,'dark')
+# Decision desk, physical console keys, and small dashboard displays.
+box('Decision console top',(-.12,4.62,1.16),(2.69,.96,.16),'white',.045)
+for xx in [-1.19,.95]:
+    box('Console pedestal',(xx,4.72,.61),(.35,.72,1.07),'blue',.028)
+    box('Pedestal foot',(xx,4.69,.12),(.47,.83,.13),'dark',.012)
+box('Decision console apron',(-.12,4.15,.92),(2.43,.065,.34),'blue',.023)
+textmesh('数据与决策',(-.12,4.108,.874),.177,'white',(math.pi/2,0,0))
+for xx in [-.67,.46]:
+    box('Operator monitor foot',(xx,4.80,1.272),(.35,.29,.04),'dark',.01)
+    box('Operator monitor stem',(xx,4.84,1.46),(.059,.06,.37),'steel',.006)
+    screen(xx,4.85,1.65,.82,.55)
+    box('Operator keyboard',(xx,4.37,1.266),(.59,.22,.035),'dark',.01)
+    for row in range(2):
+        for key in range(7):box('Console keyboard key',(xx-.24+key*.079,4.32+row*.083,1.289),(.052,.048,.009),'steel',.002)
+box('Desk control pad',(.99,4.35,1.282),(.22,.28,.03),'screen',.009)
+# Operator seat stays behind the visitor stop, inside the navigation obstacle.
+cyl('Operator chair pedestal',(-.17,3.77,.30),.055,.53,'steel')
+cyl('Operator chair base',(-.17,3.77,.13),.28,.065,'dark',verts=24)
+box('Operator seat',(-.17,3.77,.59),(.53,.48,.13),'blue',.06)
+box('Operator chair back',(-.17,3.55,.93),(.51,.09,.58),'blue',.06)
+for xx in [-.51,.17]:box('Chair armrest',(xx,3.75,.84),(.058,.39,.05),'dark',.018)
+
 
 # 04 / Winding workbench and copper coil fixture.
 CURRENT='winding';pad(6.7,-3.75,5.4,3.6,'04')
@@ -484,7 +542,7 @@ for (module,mat),objects in groups.items():
     if module not in roots:
         root=bpy.data.objects.new('station_'+module,None);bpy.context.collection.objects.link(root);root['module']=module;roots[module]=root
         root['availability']='coming_soon' if module.startswith('future_') else 'open'
-        root['purpose']={'products':'剖切电机样机、转子端盖与研发看板','knowledge':'资料书架与图纸阅读台','toolbox':'双屏设计终端与工具墙','winding':'绕线夹具与铜线卷盘','future_north':'不透明帘幕与顶篷','future_west':'封闭安全隔离墙与顶盖'}.get(module,'车间基础设施')
+        root['purpose']={'products':'剖切电机样机、转子端盖与研发看板','knowledge':'资料书架与图纸阅读台','toolbox':'双屏设计终端与工具墙','winding':'绕线夹具与铜线卷盘','decision':'数据大屏、决策控制台与服务器机柜','future_west':'封闭安全隔离墙与顶盖'}.get(module,'车间基础设施')
     bpy.ops.object.select_all(action='DESELECT')
     for o in objects:o.select_set(True)
     bpy.context.view_layer.objects.active=objects[0];bpy.ops.object.join();o=bpy.context.object;o.name=module+'__'+mat.replace(' ','_');o.parent=roots[module]
@@ -554,3 +612,11 @@ if '--detail' in __import__('sys').argv:
     cam.location=(6,-10,6.5);cam.rotation_euler=(Vector((-1.2,-.1,1.4))-cam.location).to_track_quat('-Z','Y').to_euler();cam.data.ortho_scale=6.7
     scene.render.resolution_x=1400;scene.render.resolution_y=1100
     scene.render.filepath=os.path.join(ROOT,'new-products-detail.png');bpy.ops.render.render(write_still=True)
+
+if '--decision-detail' in __import__('sys').argv:
+    for module,root in roots.items():
+        for o in root.children_recursive:o.hide_render=module!='decision'
+    for o in engineer.children_recursive:o.hide_render=True
+    cam.location=(6,-4,6.5);cam.rotation_euler=(Vector((.3,5.05,1.55))-cam.location).to_track_quat('-Z','Y').to_euler();cam.data.ortho_scale=6.7
+    scene.render.resolution_x=1400;scene.render.resolution_y=1100
+    scene.render.filepath=os.path.join(ROOT,'decision-platform-detail.png');bpy.ops.render.render(write_still=True)

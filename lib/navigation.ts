@@ -6,7 +6,7 @@ export const obstacles = [
   [-9.95,-4.65,-6.8,-3.62], // Knowledge shelves, desk and stool
   [4.68,9.35,-6.75,-3.65], // CAD console and tool wall
   [4.52,9.12,2.20,4.48], // Winding bench and winding jig
-  [-1.52,2.12,-6.72,-3.32], // Closed curtain cell including its front barrier
+  [-1.52,2.12,-6.72,-3.40], // Data display wall, console, server rack and operator chair
   [-9.55,-5.09,2.49,6.22], // Closed safety enclosure including its front barrier
   [-10.3,-9.7,7.0,7.6],[-10.3,-9.7,-7.8,-7.2],
   [9.8,10.4,-7.6,-7.0],[9.7,10.3,5.6,6.2],[.9,1.5,7.3,7.9],

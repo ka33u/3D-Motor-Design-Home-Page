@@ -1,7 +1,7 @@
 /** Active destinations only. Replace href to connect your business system.
  * Floor coordinates use Three.js X/Z, corresponding to Blender X/-Y. */
-export type ModuleId = 'products' | 'knowledge' | 'toolbox' | 'winding';
-export type ReservedId = 'future_north' | 'future_west';
+export type ModuleId = 'products' | 'knowledge' | 'toolbox' | 'winding' | 'decision';
+export type ReservedId = 'future_west';
 export type ZoneId = ModuleId | ReservedId;
 export interface WorkshopModule {
   id: ModuleId; status:'open'; number: string; title: string; english: string; description: string;
@@ -25,10 +25,13 @@ export const modules: WorkshopModule[] = [
     description:'把绕组方案与工艺记录，落实到每一匝的细节。',href:'/modules/winding',accent:'#aa703c',
     position:[6.7,3.75],arrival:[6.3,6.1],label:[6.5,3.17,3.1],
     features:['方案设计','绕组参数','工艺记录'],modelDescription:'绕线夹具 · 铜线卷盘' },
+  { id:'decision',status:'open',number:'05',title:'电机智造数据与决策平台',english:'DATA & DECISIONS',
+    description:'汇聚电机研发与制造数据，关联生产、质量与能耗信息，为分析和决策提供依据。',href:'/modules/decision',accent:'#348b9e',
+    position:[.3,-5.25],arrival:[.3,-2.75],label:[.3,3.55,-5.85],
+    features:['数据汇聚','制造分析','决策支持'],modelDescription:'数据大屏 · 决策控制台 · 服务器机柜' },
 ];
 // Reserved cells deliberately have neither href nor arrival coordinates.
 export const reservedZones: {id:ReservedId;status:'coming-soon';title:string;description:string;label:[number,number,number];position:[number,number]}[] = [
-  {id:'future_north',status:'coming-soon',title:'敬请期待',description:'空间筹备中',label:[.3,2.87,-5.25],position:[.3,-5.25]},
   {id:'future_west',status:'coming-soon',title:'敬请期待',description:'空间筹备中',label:[-7.32,2.74,4.17],position:[-7.32,4.17]},
 ];
 export const sceneMarkers=[...modules,...reservedZones];
