@@ -43,3 +43,8 @@
 @media(max-width:700px){.module-dock{overflow-x:auto;justify-content:flex-start;padding:3px 2px 6px}.module-dock .dock-module{flex:0 0 102px;min-width:102px}.module-dock .dock-module.long-module{flex-basis:166px}.dock-module>span:not(.dock-icon){font-size:12px}.scene-label.long-label.is-selected .pin-title{max-width:142px}.module-hero{position:relative}.module-title h1{font-size:clamp(28px,6vw,35px)}.module-big-number{font-size:64px;letter-spacing:-5px}.module-title .eyebrow{overflow-wrap:anywhere}.enter-link{font-size:13px}}
 
 .dock-module.long-module>span:not(.dock-icon)>span{display:block}
+
+/* Six destinations retain readable names on tablet-sized displays. */
+@media(max-width:1300px){.dock-end.upcoming-caption{display:none}}
+@media(min-width:701px) and (max-width:1300px){.dock-caption,.dock-end{display:none}.module-footer{padding-inline:20px;gap:10px}.module-dock{gap:5px}.module-dock .dock-module{min-width:0;gap:7px;padding-inline:8px}.dock-module>span:not(.dock-icon){font-size:13px}}
+@media(min-width:701px) and (max-width:900px){.module-dock{justify-content:flex-start;overflow-x:auto;scrollbar-width:none}.module-dock .dock-module{flex:0 0 135px}.module-dock .dock-module.long-module{flex-basis:153px}}

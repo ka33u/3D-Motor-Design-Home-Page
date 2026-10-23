@@ -8,10 +8,15 @@ export const obstacles = [
   [4.52,9.12,2.20,4.48], // Winding bench and winding jig
   [-1.52,2.12,-6.72,-3.40], // Data display wall, console, server rack and operator chair
   [-9.55,-5.09,2.49,6.22], // Closed safety enclosure including its front barrier
+  [-3.5,1.75,8.82,12.42], // Electromagnetic bench, magnetic model and simulation console
+  [-9.55,-5.09,8.92,12.65], // New opaque curtain enclosure and barrier
+  [4.24,9.16,8.72,12.85], // New safety partition enclosure and barrier
   [-10.3,-9.7,7.0,7.6],[-10.3,-9.7,-7.8,-7.2],
   [9.8,10.4,-7.6,-7.0],[9.7,10.3,5.6,6.2],[.9,1.5,7.3,7.9],
+  [-10.3,-9.7,14.0,14.6],[9.7,10.3,14.0,14.6],
 ] as const;
-const CLEARANCE=.30, STEP=.25, MINX=-10.25, MAXX=10.25, MINZ=-7.65, MAXZ=7.65;
+const CLEARANCE=.30, STEP=.25, MINX=-10.25, MAXX=10.25, MINZ=-7.65, MAXZ=14.65;
+export const entrance:Point=[3,13.6];
 export function walkable([x,z]:Point) {
   return x>=MINX && x<=MAXX && z>=MINZ && z<=MAXZ &&
     !obstacles.some(([x0,x1,z0,z1])=>x>x0-CLEARANCE && x<x1+CLEARANCE && z>z0-CLEARANCE && z<z1+CLEARANCE);

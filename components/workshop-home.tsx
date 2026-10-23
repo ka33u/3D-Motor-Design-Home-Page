@@ -1,10 +1,10 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDownRight, ArrowRight, RotateCcw, Plus, Minus, MoveUpRight, MousePointer2, Footprints, Box, BookOpen, Orbit, Wrench, LockKeyhole, ChartNoAxesCombined, X, LoaderCircle, Move, ChevronRight, Hexagon } from 'lucide-react';
+import { ArrowDownRight, ArrowRight, RotateCcw, Plus, Minus, MoveUpRight, MousePointer2, Footprints, Box, BookOpen, Orbit, Wrench, LockKeyhole, ChartNoAxesCombined, Magnet, X, LoaderCircle, Move, ChevronRight, Hexagon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { modules, reservedZones, type ModuleId, type ZoneId } from '@/lib/modules';
 import type { WorkshopAPI, JourneyState } from '@/lib/workshop-engine';
-const icons={products:Box,knowledge:BookOpen,toolbox:Wrench,winding:Orbit,decision:ChartNoAxesCombined};
+const icons={products:Box,knowledge:BookOpen,toolbox:Wrench,winding:Orbit,decision:ChartNoAxesCombined,electromagnetic:Magnet};
 export default function WorkshopHome(){
   const host=useRef<HTMLDivElement>(null),api=useRef<WorkshopAPI|null>(null),labels=useRef(new Map<ZoneId,HTMLElement>());
   const [ready,setReady]=useState(false),[error,setError]=useState(''),[percent,setPercent]=useState(0);

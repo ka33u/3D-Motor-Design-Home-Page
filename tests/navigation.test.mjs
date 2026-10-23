@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { findPath, clearSegment, walkable } from '../lib/navigation.ts';
+import { findPath, clearSegment, walkable, entrance } from '../lib/navigation.ts';
 import { modules } from '../lib/modules.ts';
-const start=[3,6.1];
+const start=entrance;
 const origins=[{title:'入口',arrival:start},...modules];
 for(const origin of origins)for(const target of modules){
  test(`${origin.title} → ${target.title}: arrival and all route segments avoid equipment`,()=>{

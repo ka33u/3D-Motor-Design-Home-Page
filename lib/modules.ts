@@ -1,7 +1,7 @@
 /** Active destinations only. Replace href to connect your business system.
  * Floor coordinates use Three.js X/Z, corresponding to Blender X/-Y. */
-export type ModuleId = 'products' | 'knowledge' | 'toolbox' | 'winding' | 'decision';
-export type ReservedId = 'future_west';
+export type ModuleId = 'products' | 'knowledge' | 'toolbox' | 'winding' | 'decision' | 'electromagnetic';
+export type ReservedId = 'future_west' | 'future_southwest' | 'future_southeast';
 export type ZoneId = ModuleId | ReservedId;
 export interface WorkshopModule {
   id: ModuleId; status:'open'; number: string; title: string; english: string; description: string;
@@ -29,10 +29,16 @@ export const modules: WorkshopModule[] = [
     description:'汇聚电机研发与制造数据，关联生产、质量与能耗信息，为分析和决策提供依据。',href:'/modules/decision',accent:'#348b9e',
     position:[.3,-5.25],arrival:[.3,-2.75],label:[.3,3.55,-5.85],
     features:['数据汇聚','制造分析','决策支持'],modelDescription:'数据大屏 · 决策控制台 · 服务器机柜' },
+  { id:'electromagnetic',status:'open',number:'06',title:'电磁设计工作台',english:'ELECTROMAGNETIC DESIGN',
+    description:'从磁路与材料出发，组织电磁方案、仿真分析与性能校核。',href:'/modules/electromagnetic',accent:'#438f9b',
+    position:[-.8,10.6],arrival:[-.8,13.6],label:[-.8,3.45,10.3],
+    features:['参数与材料','电磁方案','仿真与校核'],modelDescription:'磁极剖面模型 · 磁力线示意 · 电磁仿真终端' },
 ];
 // Reserved cells deliberately have neither href nor arrival coordinates.
 export const reservedZones: {id:ReservedId;status:'coming-soon';title:string;description:string;label:[number,number,number];position:[number,number]}[] = [
   {id:'future_west',status:'coming-soon',title:'敬请期待',description:'空间筹备中',label:[-7.32,2.74,4.17],position:[-7.32,4.17]},
+  {id:'future_southwest',status:'coming-soon',title:'敬请期待',description:'新空间筹备中',label:[-7.32,2.74,10.6],position:[-7.32,10.6]},
+  {id:'future_southeast',status:'coming-soon',title:'敬请期待',description:'新空间筹备中',label:[6.7,2.74,10.6],position:[6.7,10.6]},
 ];
 export const sceneMarkers=[...modules,...reservedZones];
 export const getModule=(id:string)=>modules.find(m=>m.id===id);

@@ -135,37 +135,37 @@ def small_motor(x,y,z=0,s=1):
     box('Terminal enclosure',(x,y,z+.87*s),(.3*s,.28*s,.22*s),'steel',.015)
 
 # Architectural shell: open dollhouse, two walls, glazed bays, bridge crane.
-box('Foundation',(0,0,-.32),(22,17,.6),'floor',.09)
+box('Foundation',(0,-3.5,-.32),(22,24,.6),'floor',.09)
 for x in range(-10,11,2):
-    for y in range(-7,8,2):box('Floor tile',(x,y,-.004),(1.987,1.987,.024),'tile',0)
+    for y in range(-14,9,2):box('Floor tile',(x,y-.5,-.004),(1.987,1.987,.024),'tile',0)
 for x,w in [(-4.5,1.55),(3.0,1.6)]:
-    box('Lane border',(x,0,.012),(w+.15,16,.025),'line',0)
-    box('Pedestrian lane',(x,0,.028),(w,16,.023),'mint',0)
-for y in [-6.1,2.35]:
+    box('Lane border',(x,-3.5,.012),(w+.15,23,.025),'line',0)
+    box('Pedestrian lane',(x,-3.5,.028),(w,23,.023),'mint',0)
+for y in [-13.6,-6.1,2.35]:
     box('Lane border',(0,y,.014),(20.8,1.4,.025),'line',0)
     box('Pedestrian lane',(0,y,.031),(20.8,1.23,.025),'mint',0)
-for x,y in [(-4.5,-2.2),(-4.5,5.4),(3,-2.3),(3,5.3),(0,-6.1),(8,-6.1)]:
+for x,y in [(-4.5,-2.2),(-4.5,5.4),(3,-2.3),(3,5.3),(0,-6.1),(8,-6.1),(-4.5,-10.1),(3,-10.1),(0,-13.6),(8,-13.6)]:
     textmesh('→',(x,y,.05),.6,'white')
 box('Rear wall',(0,8.3,2.6),(22,.25,5.2),'wall',.015)
-box('West wall',(-10.85,0,2.6),(.25,17,5.2),'wall',.015)
+box('West wall',(-10.85,-3.5,2.6),(.25,24,5.2),'wall',.015)
 for z in [1.1,2.2,3.3,4.4]:
     box('Wall panel joint',(0,8.156,z),(21.6,.009,.016),'floor',0)
-    box('Wall panel joint',(-10.71,0,z),(.009,16.5,.016),'floor',0)
+    box('Wall panel joint',(-10.71,-3.5,z),(.009,23.5,.016),'floor',0)
 for x in [-10.5,-6.4,-2.2,2.2,6.4,10.5]:
     box('Steel column',(x,8.07,2.8),(.23,.3,5.7),'steel',.012)
     box('Column foot',(x,7.98,.15),(.52,.58,.3),'dark',.018)
     box('Roof connection',(x,8.02,5.35),(.55,.6,.47),'steel',.015)
-for y in [-8,-4,0,4]:
+for y in [-15,-11,-7,-3,1,5]:
     box('Steel column',(-10.59,y,2.8),(.3,.25,5.7),'steel',.015)
     box('Column foot',(-10.52,y,.15),(.55,.55,.3),'dark',.015)
 box('Rear roof beam',(0,8.06,5.47),(22,.35,.35),'steel',.018)
-box('West roof beam',(-10.55,0,5.47),(.35,16.5,.35),'steel',.018)
+box('West roof beam',(-10.55,-3.5,5.47),(.35,23.5,.35),'steel',.018)
 for x in [-8.35,-4.25,.0]:
     box('Window frame',(x,8.08,3.55),(2.7,.15,1.55),'white',.02)
     box('Window glass',(x,7.99,3.55),(2.49,.035,1.34),'glass',.005)
     box('Window mullion',(x,7.955,3.55),(.07,.04,1.39),'white',0)
     box('Window mullion',(x,7.95,3.55),(2.5,.04,.06),'white',0)
-for y in [-5.8,-1.8,2.2,6.1]:
+for y in [-13,-9,-5, -1,3,6.1]:
     box('Side window frame',(-10.67,y,3.42),(.14,2.5,1.45),'white',.01)
     box('Side window glass',(-10.58,y,3.42),(.03,2.3,1.25),'glass',.005)
     box('Side window mullion',(-10.56,y,3.42),(.04,.06,1.3),'white',0)
@@ -182,7 +182,7 @@ def ibeam(name,p,length,axis='x'):
     for dz in [-.28,.28]:box(name+' flange',(x,y,z+dz),(length,.4,.12) if axis=='x' else (.4,length,.12),'yellow',.015)
     box(name+' web',p,(length,.12,.48) if axis=='x' else (.12,length,.48),'yellow',.008)
 ibeam('Bridge crane', (0,5.9,5.53),20.8)
-ibeam('Crane runway',(-10,0,5.53),15.8,'y')
+ibeam('Crane runway',(-10,-3.5,5.53),22.8,'y')
 for x in [-10,10]:
     box('Crane end carriage',(x,5.9,5.54),(.46,.75,.92),'yellow',.035)
     for z in [5.25,5.8]:
@@ -382,7 +382,7 @@ for i,txt in enumerate(['INPUT','MODEL','CHECK']):
     box('Workflow tile',(5.74+i*1.01,6.326,1.73),(.81,.035,.47),'blue',.025)
     textmesh(txt,(5.74+i*1.01,6.299,1.70),.11,'white',(math.pi/2,0,0))
 
-# Remaining reserved cell: opaque safety enclosure.
+# Reserved cells: opaque safety enclosures and curtains.
 def closed_area(x,y,w,d,h,kind):
     pad(x,y,w+.38,d+.38,'')
     for xx in [x-w/2,x+w/2]:
@@ -526,12 +526,79 @@ textmesh('绕组工作台',(6.58,-2.972,2.74),.25,'paper',(math.pi/2,0,0))
 for xx in [5.2,7.96]:box('Winding header support',(xx,-2.91,2.01),(.065,.065,1.45),'steel',.012)
 
 
-# 06 / Future west cell: opaque safety partitions with a covered roof.
+
+# 06 / Electromagnetic design: magnetic cross-section and simulation workstation.
+CURRENT='electromagnetic';pad(-.8,-10.6,5.35,3.85,'06')
+box('Electromagnetic bench deck',(-.8,-10.6,1.16),(4.85,2.68,.16),'white',.045)
+for xx in [-2.91,1.31]:
+    box('Electromagnetic bench pedestal',(xx,-10.6,.61),(.42,2.36,1.07),'blue',.03)
+    box('Bench leveling plinth',(xx,-10.6,.12),(.55,2.48,.14),'dark',.02)
+box('Electromagnetic front fascia',(-.8,-11.951,.94),(4.38,.07,.34),'blue',.024)
+textmesh('电磁设计工作台',(-.8,-11.999,.89),.25,'white',(math.pi/2,0,0))
+# Freestanding radial model: steel stator, copper slots and alternating N/S magnets.
+mx,my,mz=-1.93,-10.7,2.17
+box('Magnetic model base',(mx,my,1.33),(1.98,1.50,.18),'dark',.035)
+for xx in [mx-.63,mx+.63]:box('Magnetic model saddle',(xx,my,1.53),(.24,.53,.36),'blue',.025)
+for yy in [my-.16,my+.16]:torus('Laminated stator ring',(mx,yy,mz),.82,.075,'steel','y')
+for i in range(16):
+    a=i*math.tau/16
+    xx=mx+math.sin(a)*.71;zz=mz+math.cos(a)*.71
+    tooth=box('Radial stator tooth',(xx,my,zz),(.19,.40,.25),'steel',.01);tooth.rotation_euler[1]=a
+    for yy in [my-.245,my+.245]:
+        coil=box('Stator slot copper',(xx,yy,zz),(.12,.09,.20),'copper',.018);coil.rotation_euler[1]=a
+cyl('Magnetic rotor core',(mx,my,mz),.40,.42,'dark','y',48)
+for i in range(8):
+    a=i*math.tau/8;mat='red' if i%2==0 else 'shirt'
+    xx=mx+math.sin(a)*.42;zz=mz+math.cos(a)*.42
+    pole=box('Rotor N pole' if i%2==0 else 'Rotor S pole',(xx,my-.045,zz),(.22,.42,.11),mat,.015);pole.rotation_euler[1]=a
+cyl('Rotor demonstrator spindle',(mx,my-.18,mz),.081,.89,'steel','y')
+# Diagrammatic flux loops float just ahead of the magnetic section.
+for side in [-1,1]:
+    for r in [.43,.57,.72]:
+        pts=[]
+        for i in range(65):
+            a=i*math.tau/64
+            pts.append((mx+side*(.08+r*.72*(1-math.cos(a))),my-.35,mz+math.sin(a)*r))
+        pipe('Magnetic flux illustration',pts,.012,'cyan')
+for xx,txt,mat in [(mx-.65,'N','red'),(mx+.65,'S','shirt')]:
+    box('Pole legend badge',(xx,my-.47,1.41),(.26,.05,.19),mat,.012)
+    textmesh(txt,(xx,my-.501,1.37),.12,'white',(math.pi/2,0,0))
+# Tall simulation display on the right, with a motor mesh and a torque plot.
+box('EM display foot',(.48,-9.86,1.28),(.67,.52,.08),'dark',.018)
+box('EM monitor stand',(.48,-9.83,1.88),(.11,.10,1.19),'steel',.015)
+box('EM simulation monitor',(.48,-9.84,2.35),(1.91,.13,1.32),'dark',.04)
+box('EM simulation glass',(.48,-9.915,2.35),(1.78,.02,1.18),'screen',.012)
+textmesh('FLUX / FEM',(.48,-9.935,2.79),.105,'cyan',(math.pi/2,0,0))
+for r in [.21,.31,.40]:torus('Simulation field contour',(.08,-9.942,2.28),r,.012,'cyan','y')
+for i in range(16):
+    a=i*math.tau/16
+    pipe('Finite element radial grid',[(.08+math.sin(a)*.18,-9.95,2.28+math.cos(a)*.18),(.08+math.sin(a)*.41,-9.95,2.28+math.cos(a)*.41)],.005,'steel')
+for i in range(8):
+    a=i*math.tau/8
+    o=box('Simulation pole map',(.08+math.sin(a)*.25,-9.962,2.28+math.cos(a)*.25),(.086,.012,.06),'red' if i%2==0 else 'shirt',.004);o.rotation_euler[1]=a
+for z in [2.11,2.30,2.49]:box('Performance grid',(.98,-9.944,z),(.58,.012,.006),'steel',0)
+pipe('Electromagnetic waveform',[(.70+i*.025,-9.96,2.30+.17*math.sin(i*.31)) for i in range(23)],.012,'yellow')
+textmesh('B / T',(.98,-9.96,1.99),.09,'white',(math.pi/2,0,0))
+box('EM control keyboard',(.46,-10.74,1.267),(1.22,.40,.04),'dark',.018)
+for row in range(3):
+    for i in range(11):box('EM keyboard key',(-.06+i*.102,-10.87+row*.119,1.295),(.075,.075,.013),'steel',.003)
+box('EM trackpad',(1.30,-10.78,1.272),(.32,.42,.04),'blue',.017)
+# Material coupons and a small parameter tablet distinguish this from the winding jig.
+box('Magnetic material sample tray',(.54,-11.44,1.27),(1.62,.48,.045),'dark',.015)
+for i,mat in enumerate(['steel','red','copper']):
+    box('Magnetic material coupon',(.05+i*.49,-11.43,1.36),(.34,.29,.13),mat,.015)
+box('EM station identity',(-.8,-9.08,3.18),(4.05,.10,.37),'blue',.025)
+textmesh('电磁设计  /  ELECTROMAGNETICS',(-.8,-9.142,3.13),.19,'white',(math.pi/2,0,0))
+for xx in [-2.7,1.1]:box('EM identity post',(xx,-9.10,2.15),(.065,.065,1.88),'steel',.01)
+
+# Reserved cells remain sealed until future modules are commissioned.
 CURRENT='future_west';closed_area(-7.32,-4.17,4.18,3.1,2.32,'partition')
+CURRENT='future_southwest';closed_area(-7.32,-10.6,4.18,3.1,2.32,'curtain')
+CURRENT='future_southeast';closed_area(6.7,-10.6,4.6,3.5,2.32,'partition')
 
 CURRENT='architecture'
-for x,y in [(-10,-7.3),(-10,7.5),(10.1,7.3),(10,-5.9),(1.2,-7.6)]:plant(x,y)
-textmesh('MOTOR  /  WORKSHOP',(0,-8.513,-.36),.29,'dark',(math.pi/2,0,0))
+for x,y in [(-10,-7.3),(-10,7.5),(10.1,7.3),(10,-5.9),(1.2,-7.6),(-10,-14.3),(10,-14.3)]:plant(x,y)
+textmesh('MOTOR  /  WORKSHOP',(0,-15.513,-.36),.29,'dark',(math.pi/2,0,0))
 
 # Join static geometry per station/material. Keep semantic roots for raycasting.
 groups=defaultdict(list)
@@ -542,7 +609,7 @@ for (module,mat),objects in groups.items():
     if module not in roots:
         root=bpy.data.objects.new('station_'+module,None);bpy.context.collection.objects.link(root);root['module']=module;roots[module]=root
         root['availability']='coming_soon' if module.startswith('future_') else 'open'
-        root['purpose']={'products':'剖切电机样机、转子端盖与研发看板','knowledge':'资料书架与图纸阅读台','toolbox':'双屏设计终端与工具墙','winding':'绕线夹具与铜线卷盘','decision':'数据大屏、决策控制台与服务器机柜','future_west':'封闭安全隔离墙与顶盖'}.get(module,'车间基础设施')
+        root['purpose']={'products':'剖切电机样机、转子端盖与研发看板','knowledge':'资料书架与图纸阅读台','toolbox':'双屏设计终端与工具墙','winding':'绕线夹具与铜线卷盘','decision':'数据大屏、决策控制台与服务器机柜','electromagnetic':'磁极剖面、磁力线示意与电磁仿真终端','future_west':'封闭安全隔离墙与顶盖','future_southwest':'封闭帘幕、顶盖与警示护栏','future_southeast':'封闭安全隔离墙、顶盖与警示护栏'}.get(module,'车间基础设施')
     bpy.ops.object.select_all(action='DESELECT')
     for o in objects:o.select_set(True)
     bpy.context.view_layer.objects.active=objects[0];bpy.ops.object.join();o=bpy.context.object;o.name=module+'__'+mat.replace(' ','_');o.parent=roots[module]
@@ -578,7 +645,7 @@ for sign,label in [(-1,'Left'),(1,'Right')]:
 bpy.ops.object.select_all(action='DESELECT');engineer.select_set(True)
 for o in engineer.children_recursive:o.select_set(True)
 bpy.ops.export_scene.gltf(filepath=os.path.join(WEB,'engineer.glb'),export_format='GLB',use_selection=True,export_extras=True)
-engineer.location=(2.9,-4.9,.065)
+engineer.location=(3,-13.6,.065)
 bpy.ops.object.select_all(action='DESELECT')
 for root in roots.values():
     root.select_set(True)
@@ -589,10 +656,10 @@ bpy.ops.export_scene.gltf(filepath=os.path.join(WEB,'workshop.glb'),export_forma
 def area(name,p,energy,size,color):
     d=bpy.data.lights.new(name,'AREA');d.energy=energy;d.shape='DISK';d.size=size;d.color=color
     o=bpy.data.objects.new(name,d);bpy.context.collection.objects.link(o);o.location=p;o.rotation_euler=(Vector((0,0,0))-o.location).to_track_quat('-Z','Y').to_euler()
-area('Large softbox',(0,-10,18),2300,11,(1,.93,.83))
-area('Skylight',(-7,1,16),1900,10,(.78,.90,1))
+area('Large softbox',(0,-13,18),2800,13,(1,.93,.83))
+area('Skylight',(-7,-3.5,16),2400,12,(.78,.90,1))
 area('Rim light',(8,9,14),2200,9,(1,1,1))
-bpy.ops.object.camera_add(location=(25,-32,27));cam=bpy.context.object;cam.name='Isometric workshop';cam.rotation_euler=(Vector((0,0,1.5))-cam.location).to_track_quat('-Z','Y').to_euler();cam.data.type='ORTHO';cam.data.ortho_scale=31
+bpy.ops.object.camera_add(location=(25,-35.5,27));cam=bpy.context.object;cam.name='Isometric workshop';cam.rotation_euler=(Vector((0,-3.5,1.5))-cam.location).to_track_quat('-Z','Y').to_euler();cam.data.type='ORTHO';cam.data.ortho_scale=37
 scene=bpy.context.scene;scene.camera=cam
 scene.world.color=(.55,.65,.7);scene.world.use_nodes=True;next(n for n in scene.world.node_tree.nodes if n.type=='BACKGROUND').inputs[0].default_value=(.65,.78,.82,1);next(n for n in scene.world.node_tree.nodes if n.type=='BACKGROUND').inputs[1].default_value=.55
 scene.render.engine='CYCLES';scene.cycles.samples=48;scene.cycles.use_denoising=True
@@ -620,3 +687,11 @@ if '--decision-detail' in __import__('sys').argv:
     cam.location=(6,-4,6.5);cam.rotation_euler=(Vector((.3,5.05,1.55))-cam.location).to_track_quat('-Z','Y').to_euler();cam.data.ortho_scale=6.7
     scene.render.resolution_x=1400;scene.render.resolution_y=1100
     scene.render.filepath=os.path.join(ROOT,'decision-platform-detail.png');bpy.ops.render.render(write_still=True)
+
+if '--em-detail' in __import__('sys').argv:
+    for module,root in roots.items():
+        for o in root.children_recursive:o.hide_render=module!='electromagnetic'
+    for o in engineer.children_recursive:o.hide_render=True
+    cam.location=(5,-19,6.5);cam.rotation_euler=(Vector((-.8,-10.6,1.7))-cam.location).to_track_quat('-Z','Y').to_euler();cam.data.ortho_scale=6.8
+    scene.render.resolution_x=1400;scene.render.resolution_y=1100
+    scene.render.filepath=os.path.join(ROOT,'electromagnetic-detail.png');bpy.ops.render.render(write_still=True)

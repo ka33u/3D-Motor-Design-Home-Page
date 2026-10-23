@@ -11,7 +11,7 @@ test('Blender export is correctly oriented, bounded, and includes all clickable 
   const scene=await load('workshop');scene.updateMatrixWorld(true);const box=new Box3().setFromObject(scene,true);
   assert.ok(box.min.y>-.7 && box.max.y<6.2,'Y-up scene height');
   assert.ok(box.min.x>=-11.1 && box.max.x<=11.1,'workshop width');
-  assert.ok(box.min.z>=-8.7 && box.max.z<=8.7,'workshop depth');
+  assert.ok(box.min.z>=-8.7 && box.max.z<=15.7,'workshop depth');
   for(const module of modules){const matches=[];scene.traverse(o=>{if(o.isMesh&&o.userData.module===module.id)matches.push(o);});assert.ok(matches.length>2,`${module.id} has raycastable meshes`);}
 });
 test('Engineer has usable limb pivots, stays upright, and faces local +Z',async()=>{
@@ -21,7 +21,7 @@ test('Engineer has usable limb pivots, stays upright, and faces local +Z',async(
   model.updateMatrixWorld(true);const walking=new Box3().setFromObject(model,true);assert.ok(walking.max.y<2.1);assert.ok(walking.min.y>-.05);
   const nose=model.getObjectByName('Nose');assert.ok(nose.getWorldPosition(new Vector3()).z>0,'visual forward matches steering direction');
 });
-test('All five active stations remain drawable and raycastable after highlight material setup',async()=>{
+test('All six active stations remain drawable and raycastable after highlight material setup',async()=>{
   const scene=await load('workshop');scene.updateMatrixWorld(true);
   for(const module of modules){
     const meshes=[];
@@ -36,8 +36,8 @@ test('All five active stations remain drawable and raycastable after highlight m
     assert.ok(ray.intersectObjects(meshes,false).length>0,`${module.title} must still respond to a click ray`);
   }
 });
-test('Only the five requested workspaces are destinations; reserved cells cannot be entered',()=>{
-  assert.deepEqual(modules.map(m=>m.id),['products','knowledge','toolbox','winding','decision']);
+test('Only the six requested workspaces are destinations; reserved cells cannot be entered',()=>{
+  assert.deepEqual(modules.map(m=>m.id),['products','knowledge','toolbox','winding','decision','electromagnetic']);
   for(const id of ['testing','quality','assembly','future_north',...reservedZones.map(z=>z.id)])assert.equal(getModule(id),undefined);
   for(const zone of reservedZones){
     assert.equal('href' in zone,false);assert.equal('arrival' in zone,false);
@@ -74,5 +74,21 @@ test('Decision platform replaces the northern enclosure and has an accessible vi
   const station=scene.getObjectByName('station_decision');assert.ok(station);assert.equal(station.userData.availability,'open');
   const module=getModule('decision');assert.equal(module.title,'电机智造数据与决策平台');assert.equal(module.href,'/modules/decision');
   assert.equal(walkable(module.arrival),true);assert.equal(walkable(module.position),false);
-  assert.deepEqual(reservedZones.map(z=>z.id),['future_west']);
+  assert.deepEqual(reservedZones.map(z=>z.id),['future_west','future_southwest','future_southeast']);
+});
+
+test('Expanded front wing contains the electromagnetic station with a clear visitor stop',async()=>{
+  const scene=await load('workshop');scene.updateMatrixWorld(true);
+  const bounds=new Box3().setFromObject(scene,true);
+  assert.ok(bounds.max.z>=15.4,'front extension must be exported, not only added to the UI');
+  const module=getModule('electromagnetic');assert.equal(module.title,'电磁设计工作台');
+  assert.equal(module.href,'/modules/electromagnetic');
+  const station=scene.getObjectByName('station_electromagnetic');assert.ok(station);
+  assert.equal(station.userData.availability,'open');
+  assert.ok(station.userData.purpose.includes('磁极剖面'));
+  assert.equal(walkable(module.arrival),true);assert.equal(walkable(module.position),false);
+  const meshes=[];station.traverse(o=>{if(o.isMesh)meshes.push(o);});
+  // A visitor-facing ray at the physical model must hit this station first.
+  const hits=new Raycaster(new Vector3(-1.93,2.17,14),new Vector3(0,0,-1)).intersectObjects(meshes,false);
+  assert.ok(hits.length);assert.equal(hits[0].object.userData.module,'electromagnetic');
 });
