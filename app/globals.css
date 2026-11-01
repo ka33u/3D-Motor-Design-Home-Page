@@ -36,7 +36,7 @@
 /* Full platform name remains readable in the scene, dock and arrival card. */
 .scene-label.long-label .pin-title{max-width:156px;white-space:normal;line-height:1.5;text-align:left}
 .dock-module.long-module>span:not(.dock-icon){max-width:150px;white-space:normal;line-height:1.5;text-align:left}
-.arrival-heading>div{min-width:0}.arrival-heading h2{overflow-wrap:anywhere;line-height:1.45}
+.arrival-heading>div{min-width:0}.arrival-heading h2{overflow-wrap:anywhere;line-height:1.45;text-wrap:balance}.title-phrase{display:inline-block;white-space:nowrap}
 .enter-link{gap:12px;line-height:1.6}.journey-status{max-width:calc(100% - 80px)}
 .module-title{min-width:0}.module-title h1{overflow-wrap:anywhere}.module-big-number{flex-shrink:0}
 @media(max-width:1100px){.module-dock .dock-module{min-width:0;padding-left:8px;padding-right:8px}.dock-module.long-module .dock-icon{display:none}}
@@ -44,7 +44,7 @@
 
 .dock-module.long-module>span:not(.dock-icon)>span{display:block}
 
-/* Six destinations retain readable names on tablet-sized displays. */
+/* Seven destinations retain readable names on tablet-sized displays. */
 @media(max-width:1300px){.dock-end.upcoming-caption{display:none}}
 @media(min-width:701px) and (max-width:1300px){.dock-caption,.dock-end{display:none}.module-footer{padding-inline:20px;gap:10px}.module-dock{gap:5px}.module-dock .dock-module{min-width:0;gap:7px;padding-inline:8px}.dock-module>span:not(.dock-icon){font-size:13px}}
-@media(min-width:701px) and (max-width:900px){.module-dock{justify-content:flex-start;overflow-x:auto;scrollbar-width:none}.module-dock .dock-module{flex:0 0 135px}.module-dock .dock-module.long-module{flex-basis:153px}}
+@media(min-width:701px) and (max-width:1100px){.module-dock{justify-content:flex-start;overflow-x:auto;scrollbar-width:none}.module-dock .dock-module{flex:0 0 135px}.module-dock .dock-module.long-module{flex-basis:153px}}

@@ -1,10 +1,10 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDownRight, ArrowRight, RotateCcw, Plus, Minus, MoveUpRight, MousePointer2, Footprints, Box, BookOpen, Orbit, Wrench, LockKeyhole, ChartNoAxesCombined, Magnet, X, LoaderCircle, Move, ChevronRight, Hexagon } from 'lucide-react';
+import { ArrowDownRight, ArrowRight, RotateCcw, Plus, Minus, MoveUpRight, MousePointer2, Footprints, Box, BookOpen, Orbit, Wrench, LockKeyhole, ChartNoAxesCombined, Magnet, CircleGauge, X, LoaderCircle, Move, ChevronRight, Hexagon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { modules, reservedZones, type ModuleId, type ZoneId } from '@/lib/modules';
 import type { WorkshopAPI, JourneyState } from '@/lib/workshop-engine';
-const icons={products:Box,knowledge:BookOpen,toolbox:Wrench,winding:Orbit,decision:ChartNoAxesCombined,electromagnetic:Magnet};
+const icons={products:Box,knowledge:BookOpen,toolbox:Wrench,winding:Orbit,decision:ChartNoAxesCombined,electromagnetic:Magnet,'direct-drive':CircleGauge};
 export default function WorkshopHome(){
   const host=useRef<HTMLDivElement>(null),api=useRef<WorkshopAPI|null>(null),labels=useRef(new Map<ZoneId,HTMLElement>());
   const [ready,setReady]=useState(false),[error,setError]=useState(''),[percent,setPercent]=useState(0);
@@ -56,7 +56,7 @@ export default function WorkshopHome(){
       </div>
       {current&&journey==='arrived'&&<article className="arrival-card" aria-label={`${current.title}入口`}>
         <div className="arrival-top"><span><i/>已到达目的地</span><Button size="icon-sm" variant="ghost" aria-label="关闭入口卡片" onClick={()=>api.current?.cancel()}><X/></Button></div>
-        <div className="arrival-heading"><span className="arrival-number">{current.number}</span><div><p className="eyebrow">{current.english}</p><h2>{current.title}</h2></div></div>
+        <div className="arrival-heading"><span className="arrival-number">{current.number}</span><div><p className="eyebrow">{current.english}</p><h2>{current.id==='direct-drive'?<><span className="title-phrase">直驱电机</span><wbr/><span className="title-phrase">选型工作台</span></>:current.title}</h2></div></div>
         <p className="arrival-description">{current.description}</p><p className="model-correspondence">{current.modelDescription}</p>
         <div className="feature-tags">{current.features.map(f=><span key={f}>{f}</span>)}</div>
         <a className="enter-link" href={current.href}>进入{current.title}<MoveUpRight size={18}/></a>

@@ -591,10 +591,95 @@ box('EM station identity',(-.8,-9.08,3.18),(4.05,.10,.37),'blue',.025)
 textmesh('电磁设计  /  ELECTROMAGNETICS',(-.8,-9.142,3.13),.19,'white',(math.pi/2,0,0))
 for xx in [-2.7,1.1]:box('EM identity post',(xx,-9.10,2.15),(.065,.065,1.88),'steel',.01)
 
+# 07 / Direct-drive selection: hollow torque motor, compact sample and selection terminal.
+CURRENT='direct-drive';pad(6.7,-10.6,5.0,3.88,'07')
+box('Direct drive display plinth',(6.7,-10.6,.21),(4.53,2.72,.29),'dark',.05)
+box('Selection bench cabinet',(6.7,-10.6,.60),(4.44,2.62,.56),'green',.035)
+box('Selection worktop',(6.7,-10.6,.94),(4.65,2.80,.14),'white',.035)
+box('Direct drive identity fascia',(6.7,-11.932,.62),(4.16,.06,.36),'blue',.025)
+textmesh('直驱电机选型工作台',(6.7,-11.973,.56),.25,'white',(math.pi/2,0,0))
+for xx in [4.73,8.67]:
+    for yy in [-11.66,-9.54]:
+        cyl('Selection bench leveling foot',(xx,yy,.12),.12,.18,'steel')
+# A true annulus keeps the central bore open through the complete assembly.
+def annulus(name,p,outer,inner,depth,mat,axis='y'):
+    count=64;verts=[];faces=[];x,y,z=p
+    for r,t in [(outer,-depth/2),(outer,depth/2),(inner,-depth/2),(inner,depth/2)]:
+        for i in range(count):
+            a=i*math.tau/count
+            verts.append((x+math.cos(a)*r,y+t,z+math.sin(a)*r) if axis=='y' else (x+math.cos(a)*r,y+math.sin(a)*r,z+t))
+    for i in range(count):
+        j=(i+1)%count
+        for aa,bb in [(0,count),(2*count,3*count),(0,2*count),(count,3*count)]:faces.append((aa+i,aa+j,bb+j,bb+i))
+    me=bpy.data.meshes.new(name);me.from_pydata(verts,[],faces);me.update()
+    o=bpy.data.objects.new(name,me);bpy.context.collection.objects.link(o);finish(o,name,mat)
+    import bmesh
+    bm=bmesh.new();bm.from_mesh(me);bmesh.ops.recalc_face_normals(bm,faces=bm.faces);bm.to_mesh(me);bm.free()
+    for face in me.polygons:face.use_smooth=face.index%4<2
+    return o
+dx,dy,dz=5.65,-10.55,2.08
+box('Torque motor demonstration base',(dx,dy,1.10),(2.23,1.75,.17),'blue',.035)
+for xx in [dx-.67,dx+.67]:
+    box('Torque motor support saddle',(xx,dy,1.32),(.24,.95,.43),'steel',.025)
+    for yy in [dy-.35,dy+.35]:cyl('Saddle fixing bolt',(xx,yy,1.551),.045,.04,'dark','z',6)
+annulus('Hollow torque motor housing',(dx,dy,dz),1.02,.84,.64,'blue')
+for yy in [dy-.35,dy+.35]:
+    annulus('Machined outer mounting flange',(dx,yy,dz),1.055,.82,.065,'steel')
+    for i in range(16):
+        a=i*math.tau/16
+        cyl('Flange socket bolt',(dx+math.cos(a)*.948,yy-.041,dz+math.sin(a)*.948),.034,.022,'dark','y',6)
+for i in range(9):annulus('Torque motor lamination stack',(dx,dy-.27+i*.067,dz),.84,.75,.043,'steel')
+for i in range(24):
+    a=i*math.tau/24
+    for yy in [dy-.37,dy+.37]:
+        coil=box('Exposed torque motor winding',(dx+math.sin(a)*.755,yy,dz+math.cos(a)*.755),(.105,.17,.15),'copper',.022);coil.rotation_euler[1]=a
+annulus('Hollow inner rotor',(dx,dy-.04,dz),.675,.455,.65,'dark')
+annulus('Rotor mounting face',(dx,dy-.405,dz),.68,.445,.075,'steel')
+torus('Through bore edge',(dx,dy-.451,dz),.45,.015,'blue','y')
+for i in range(12):
+    a=i*math.tau/12
+    cyl('Rotor face fastener',(dx+math.cos(a)*.57,dy-.454,dz+math.sin(a)*.57),.025,.018,'dark','y',6)
+box('Torque motor connector',(dx+1.005,dy,2.19),(.14,.24,.23),'dark',.018)
+pipe('Torque motor signal cable',[(dx+1.08,dy,2.19),(dx+1.20,dy+.26,1.70),(dx+1.13,dy+.42,1.03),(7.20,-9.79,1.03),(7.70,-9.69,1.08)],.024,'dark')
+box('Hollow motor sample plate',(dx,dy-.89,1.13),(1.42,.035,.17),'paper',.012)
+textmesh('DD / HOLLOW SHAFT',(dx,dy-.915,1.10),.092,'blue',(math.pi/2,0,0))
+# A lower, disk-shaped sample makes size and mounting comparisons tangible.
+sx,sy=7.92,-11.10
+box('Compact motor display mat',(sx,sy,1.035),(1.50,1.30,.055),'dark',.025)
+annulus('Compact direct-drive housing',(sx,sy,1.23),.54,.17,.32,'blue','z')
+annulus('Compact motor top flange',(sx,sy,1.425),.56,.17,.07,'steel','z')
+annulus('Compact rotary mounting disk',(sx,sy,1.485),.42,.17,.05,'dark','z')
+for i in range(12):
+    a=i*math.tau/12
+    cyl('Compact flange bolt',(sx+math.cos(a)*.48,sy+math.sin(a)*.48,1.473),.023,.025,'dark','z',6)
+for i in range(8):
+    a=i*math.tau/8
+    cyl('Rotary face mounting socket',(sx+math.cos(a)*.32,sy+math.sin(a)*.32,1.519),.021,.012,'steel','z',16)
+box('Compact sample plate',(sx,-11.77,1.08),(1.30,.035,.15),'paper',.009)
+textmesh('DD / COMPACT',(sx,-11.795,1.05),.092,'blue',(math.pi/2,0,0))
+# Selection screen shows illustrative model comparisons, not live catalog values.
+box('Selection monitor foot',(7.97,-9.69,1.05),(.61,.47,.08),'dark',.018)
+box('Selection monitor column',(7.97,-9.65,1.58),(.09,.09,1.05),'steel',.012)
+box('Selection terminal bezel',(7.97,-9.66,2.24),(1.60,.12,1.26),'dark',.035)
+box('Selection terminal display',(7.97,-9.733,2.24),(1.47,.02,1.12),'screen',.012)
+textmesh('选型对比',(7.97,-9.751,2.61),.17,'white',(math.pi/2,0,0))
+for i,(code,w) in enumerate([('A',.47),('B',.64),('C',.36)]):
+    zz=2.39-i*.23
+    box('Candidate model card',(7.97,-9.753,zz),(1.28,.014,.18),'blue' if i==1 else 'screen',.009)
+    textmesh(code,(7.45,-9.767,zz-.04),.10,'yellow' if i==1 else 'white',(math.pi/2,0,0))
+    box('Candidate comparison bar',(7.71+w/2,-9.772,zz),(w,.01,.055),'cyan' if i==1 else 'steel',.004)
+textmesh('T / n / SIZE',(7.97,-9.763,1.79),.10,'cyan',(math.pi/2,0,0))
+box('Selection keyboard',(7.95,-10.24,1.04),(1.17,.37,.04),'dark',.016)
+for row in range(3):
+    for i in range(10):box('Selection keyboard key',(7.46+i*.106,-10.36+row*.11,1.067),(.077,.069,.012),'steel',.002)
+box('Selection parameter board',(6.70,-9.10,3.30),(4.35,.10,.37),'green',.025)
+textmesh('直驱电机选型工作台',(6.70,-9.163,3.255),.26,'paper',(math.pi/2,0,0))
+for xx in [4.64,8.76]:box('Selection header support',(xx,-9.12,2.18),(.06,.06,2.10),'steel',.01)
+textmesh('LOAD  /  COMPARE  /  SELECT',(6.70,-9.168,3.155),.085,'white',(math.pi/2,0,0))
+
 # Reserved cells remain sealed until future modules are commissioned.
 CURRENT='future_west';closed_area(-7.32,-4.17,4.18,3.1,2.32,'partition')
 CURRENT='future_southwest';closed_area(-7.32,-10.6,4.18,3.1,2.32,'curtain')
-CURRENT='future_southeast';closed_area(6.7,-10.6,4.6,3.5,2.32,'partition')
 
 CURRENT='architecture'
 for x,y in [(-10,-7.3),(-10,7.5),(10.1,7.3),(10,-5.9),(1.2,-7.6),(-10,-14.3),(10,-14.3)]:plant(x,y)
@@ -609,7 +694,7 @@ for (module,mat),objects in groups.items():
     if module not in roots:
         root=bpy.data.objects.new('station_'+module,None);bpy.context.collection.objects.link(root);root['module']=module;roots[module]=root
         root['availability']='coming_soon' if module.startswith('future_') else 'open'
-        root['purpose']={'products':'剖切电机样机、转子端盖与研发看板','knowledge':'资料书架与图纸阅读台','toolbox':'双屏设计终端与工具墙','winding':'绕线夹具与铜线卷盘','decision':'数据大屏、决策控制台与服务器机柜','electromagnetic':'磁极剖面、磁力线示意与电磁仿真终端','future_west':'封闭安全隔离墙与顶盖','future_southwest':'封闭帘幕、顶盖与警示护栏','future_southeast':'封闭安全隔离墙、顶盖与警示护栏'}.get(module,'车间基础设施')
+        root['purpose']={'products':'剖切电机样机、转子端盖与研发看板','knowledge':'资料书架与图纸阅读台','toolbox':'双屏设计终端与工具墙','winding':'绕线夹具与铜线卷盘','decision':'数据大屏、决策控制台与服务器机柜','electromagnetic':'磁极剖面、磁力线示意与电磁仿真终端','future_west':'封闭安全隔离墙与顶盖','future_southwest':'封闭帘幕、顶盖与警示护栏','direct-drive':'中空环形直驱电机、盘式样机与选型终端'}.get(module,'车间基础设施')
     bpy.ops.object.select_all(action='DESELECT')
     for o in objects:o.select_set(True)
     bpy.context.view_layer.objects.active=objects[0];bpy.ops.object.join();o=bpy.context.object;o.name=module+'__'+mat.replace(' ','_');o.parent=roots[module]
@@ -695,3 +780,11 @@ if '--em-detail' in __import__('sys').argv:
     cam.location=(5,-19,6.5);cam.rotation_euler=(Vector((-.8,-10.6,1.7))-cam.location).to_track_quat('-Z','Y').to_euler();cam.data.ortho_scale=6.8
     scene.render.resolution_x=1400;scene.render.resolution_y=1100
     scene.render.filepath=os.path.join(ROOT,'electromagnetic-detail.png');bpy.ops.render.render(write_still=True)
+
+if '--direct-drive-detail' in __import__('sys').argv:
+    for module,root in roots.items():
+        for o in root.children_recursive:o.hide_render=module!='direct-drive'
+    for o in engineer.children_recursive:o.hide_render=True
+    cam.location=(12,-19,7);cam.rotation_euler=(Vector((6.7,-10.6,1.72))-cam.location).to_track_quat('-Z','Y').to_euler();cam.data.ortho_scale=6.8
+    scene.render.resolution_x=1400;scene.render.resolution_y=1100
+    scene.render.filepath=os.path.join(ROOT,'direct-drive-detail.png');bpy.ops.render.render(write_still=True)

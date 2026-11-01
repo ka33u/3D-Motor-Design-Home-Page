@@ -21,7 +21,7 @@ test('Engineer has usable limb pivots, stays upright, and faces local +Z',async(
   model.updateMatrixWorld(true);const walking=new Box3().setFromObject(model,true);assert.ok(walking.max.y<2.1);assert.ok(walking.min.y>-.05);
   const nose=model.getObjectByName('Nose');assert.ok(nose.getWorldPosition(new Vector3()).z>0,'visual forward matches steering direction');
 });
-test('All six active stations remain drawable and raycastable after highlight material setup',async()=>{
+test('All seven active stations remain drawable and raycastable after highlight material setup',async()=>{
   const scene=await load('workshop');scene.updateMatrixWorld(true);
   for(const module of modules){
     const meshes=[];
@@ -36,8 +36,8 @@ test('All six active stations remain drawable and raycastable after highlight ma
     assert.ok(ray.intersectObjects(meshes,false).length>0,`${module.title} must still respond to a click ray`);
   }
 });
-test('Only the six requested workspaces are destinations; reserved cells cannot be entered',()=>{
-  assert.deepEqual(modules.map(m=>m.id),['products','knowledge','toolbox','winding','decision','electromagnetic']);
+test('Only the seven requested workspaces are destinations; reserved cells cannot be entered',()=>{
+  assert.deepEqual(modules.map(m=>m.id),['products','knowledge','toolbox','winding','decision','electromagnetic','direct-drive']);
   for(const id of ['testing','quality','assembly','future_north',...reservedZones.map(z=>z.id)])assert.equal(getModule(id),undefined);
   for(const zone of reservedZones){
     assert.equal('href' in zone,false);assert.equal('arrival' in zone,false);
@@ -74,7 +74,7 @@ test('Decision platform replaces the northern enclosure and has an accessible vi
   const station=scene.getObjectByName('station_decision');assert.ok(station);assert.equal(station.userData.availability,'open');
   const module=getModule('decision');assert.equal(module.title,'电机智造数据与决策平台');assert.equal(module.href,'/modules/decision');
   assert.equal(walkable(module.arrival),true);assert.equal(walkable(module.position),false);
-  assert.deepEqual(reservedZones.map(z=>z.id),['future_west','future_southwest','future_southeast']);
+  assert.deepEqual(reservedZones.map(z=>z.id),['future_west','future_southwest']);
 });
 
 test('Expanded front wing contains the electromagnetic station with a clear visitor stop',async()=>{
@@ -91,4 +91,22 @@ test('Expanded front wing contains the electromagnetic station with a clear visi
   // A visitor-facing ray at the physical model must hit this station first.
   const hits=new Raycaster(new Vector3(-1.93,2.17,14),new Vector3(0,0,-1)).intersectObjects(meshes,false);
   assert.ok(hits.length);assert.equal(hits[0].object.userData.module,'electromagnetic');
+});
+
+test('Direct-drive station replaces the southeast enclosure and keeps its hollow motor bore open',async()=>{
+  const scene=await load('workshop');scene.updateMatrixWorld(true);
+  assert.equal(scene.getObjectByName('station_future_southeast'),undefined);
+  assert.equal(getModule('future_southeast'),undefined);
+  const module=getModule('direct-drive');assert.equal(module.title,'直驱电机选型工作台');
+  assert.equal(module.href,'/modules/direct-drive');
+  const station=scene.getObjectByName('station_direct-drive');assert.ok(station);
+  assert.equal(station.userData.availability,'open');
+  assert.ok(station.userData.purpose.includes('中空环形'));
+  assert.equal(walkable(module.arrival),true);assert.equal(walkable(module.position),false);
+  const meshes=[];scene.traverse(o=>{if(o.isMesh)meshes.push(o);});
+  const ringRay=new Raycaster(new Vector3(5.65+.94,2.08,13),new Vector3(0,0,-1),0,4);
+  const hit=ringRay.intersectObjects(meshes,false)[0];assert.ok(hit);
+  assert.equal(hit.object.userData.module,'direct-drive','motor face is directly clickable without an enclosure in front');
+  const boreRay=new Raycaster(new Vector3(5.65,2.08,13),new Vector3(0,0,-1),0,4);
+  assert.equal(boreRay.intersectObjects(meshes,false).length,0,'center bore must remain physically open');
 });

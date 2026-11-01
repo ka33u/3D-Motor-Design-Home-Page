@@ -10,7 +10,7 @@ export const obstacles = [
   [-9.55,-5.09,2.49,6.22], // Closed safety enclosure including its front barrier
   [-3.5,1.75,8.82,12.42], // Electromagnetic bench, magnetic model and simulation console
   [-9.55,-5.09,8.92,12.65], // New opaque curtain enclosure and barrier
-  [4.24,9.16,8.72,12.85], // New safety partition enclosure and barrier
+  [4.24,9.16,8.95,12.20], // Direct-drive selection bench, motor samples and terminal
   [-10.3,-9.7,7.0,7.6],[-10.3,-9.7,-7.8,-7.2],
   [9.8,10.4,-7.6,-7.0],[9.7,10.3,5.6,6.2],[.9,1.5,7.3,7.9],
   [-10.3,-9.7,14.0,14.6],[9.7,10.3,14.0,14.6],

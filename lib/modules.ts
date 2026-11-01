@@ -1,7 +1,7 @@
 /** Active destinations only. Replace href to connect your business system.
  * Floor coordinates use Three.js X/Z, corresponding to Blender X/-Y. */
-export type ModuleId = 'products' | 'knowledge' | 'toolbox' | 'winding' | 'decision' | 'electromagnetic';
-export type ReservedId = 'future_west' | 'future_southwest' | 'future_southeast';
+export type ModuleId = 'products' | 'knowledge' | 'toolbox' | 'winding' | 'decision' | 'electromagnetic' | 'direct-drive';
+export type ReservedId = 'future_west' | 'future_southwest';
 export type ZoneId = ModuleId | ReservedId;
 export interface WorkshopModule {
   id: ModuleId; status:'open'; number: string; title: string; english: string; description: string;
@@ -33,12 +33,15 @@ export const modules: WorkshopModule[] = [
     description:'从磁路与材料出发，组织电磁方案、仿真分析与性能校核。',href:'/modules/electromagnetic',accent:'#438f9b',
     position:[-.8,10.6],arrival:[-.8,13.6],label:[-.8,3.45,10.3],
     features:['参数与材料','电磁方案','仿真与校核'],modelDescription:'磁极剖面模型 · 磁力线示意 · 电磁仿真终端' },
+  { id:'direct-drive',status:'open',number:'07',title:'直驱电机选型工作台',english:'DIRECT DRIVE SELECTION',
+    description:'从负载工况与安装约束出发，对照直驱电机参数，整理适配方案与选型依据。',href:'/modules/direct-drive',accent:'#4c8d89',
+    position:[6.7,10.6],arrival:[6.7,13.6],label:[6.7,3.6,10.25],
+    features:['工况输入','型号对比','选型校核'],modelDescription:'中空环形直驱电机 · 盘式样机 · 选型终端' },
 ];
 // Reserved cells deliberately have neither href nor arrival coordinates.
 export const reservedZones: {id:ReservedId;status:'coming-soon';title:string;description:string;label:[number,number,number];position:[number,number]}[] = [
   {id:'future_west',status:'coming-soon',title:'敬请期待',description:'空间筹备中',label:[-7.32,2.74,4.17],position:[-7.32,4.17]},
   {id:'future_southwest',status:'coming-soon',title:'敬请期待',description:'新空间筹备中',label:[-7.32,2.74,10.6],position:[-7.32,10.6]},
-  {id:'future_southeast',status:'coming-soon',title:'敬请期待',description:'新空间筹备中',label:[6.7,2.74,10.6],position:[6.7,10.6]},
 ];
 export const sceneMarkers=[...modules,...reservedZones];
 export const getModule=(id:string)=>modules.find(m=>m.id===id);
