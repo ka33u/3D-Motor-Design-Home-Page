@@ -1,7 +1,7 @@
 /** Active destinations only. Replace href to connect your business system.
  * Floor coordinates use Three.js X/Z, corresponding to Blender X/-Y. */
-export type ModuleId = 'products' | 'knowledge' | 'toolbox' | 'winding' | 'decision' | 'electromagnetic' | 'direct-drive';
-export type ReservedId = 'future_west' | 'future_southwest';
+export type ModuleId = 'products' | 'knowledge' | 'toolbox' | 'winding' | 'decision' | 'electromagnetic' | 'direct-drive' | 'textile';
+export type ReservedId = 'future_west';
 export type ZoneId = ModuleId | ReservedId;
 export interface WorkshopModule {
   id: ModuleId; status:'open'; number: string; title: string; english: string; description: string;
@@ -37,11 +37,14 @@ export const modules: WorkshopModule[] = [
     description:'从负载工况与安装约束出发，对照直驱电机参数，整理适配方案与选型依据。',href:'/modules/direct-drive',accent:'#4c8d89',
     position:[6.7,10.6],arrival:[6.7,13.6],label:[6.7,3.6,10.25],
     features:['工况输入','型号对比','选型校核'],modelDescription:'中空环形直驱电机 · 盘式样机 · 选型终端' },
+  { id:'textile',status:'open',number:'08',title:'纺织装备工艺交互系统',english:'TEXTILE PROCESS STUDIO',
+    description:'围绕纺织装备与工序，组织工艺参数、流程说明和操作记录，让设备与工艺协同呈现。',href:'/modules/textile',accent:'#397e8c',
+    position:[-7.32,10.6],arrival:[-7.32,13.6],label:[-7.32,3.55,10.4],
+    features:['装备与工序','工艺参数','流程交互'],modelDescription:'织机与布卷 · 经纱及纱筒架 · 工艺触控台' },
 ];
 // Reserved cells deliberately have neither href nor arrival coordinates.
 export const reservedZones: {id:ReservedId;status:'coming-soon';title:string;description:string;label:[number,number,number];position:[number,number]}[] = [
   {id:'future_west',status:'coming-soon',title:'敬请期待',description:'空间筹备中',label:[-7.32,2.74,4.17],position:[-7.32,4.17]},
-  {id:'future_southwest',status:'coming-soon',title:'敬请期待',description:'新空间筹备中',label:[-7.32,2.74,10.6],position:[-7.32,10.6]},
 ];
 export const sceneMarkers=[...modules,...reservedZones];
 export const getModule=(id:string)=>modules.find(m=>m.id===id);

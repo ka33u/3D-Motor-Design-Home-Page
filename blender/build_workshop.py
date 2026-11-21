@@ -46,7 +46,10 @@ M={
 'panel':material('Safety partition enamel',(.38,.44,.40),.08,.72),
 'paper':material('Drawing paper',(.87,.82,.66),0,.86),
 'ink':material('Technical blueprint',(.026,.15,.22),0,.76),
-'book':material('Archive ochre',(.54,.26,.055),0,.8)
+'book':material('Archive ochre',(.54,.26,.055),0,.8),
+'fabric':material('Woven teal cloth',(.055,.31,.37),0,.96),
+'yarn':material('Ivory cotton yarn',(.90,.87,.74),0,.98),
+'yarn_blue':material('Indigo cotton yarn',(.035,.13,.22),0,.98)
 }
 CJK=bpy.data.fonts.load('/System/Library/Fonts/STHeiti Medium.ttc')
 CURRENT='architecture'
@@ -677,9 +680,104 @@ textmesh('直驱电机选型工作台',(6.70,-9.163,3.255),.26,'paper',(math.pi/
 for xx in [4.64,8.76]:box('Selection header support',(xx,-9.12,2.18),(.06,.06,2.10),'steel',.01)
 textmesh('LOAD  /  COMPARE  /  SELECT',(6.70,-9.168,3.155),.085,'white',(math.pi/2,0,0))
 
+# 08 / Textile process studio: open loom, visible warp, cloth roll and process terminal.
+CURRENT='textile';pad(-7.32,-10.6,4.55,3.72,'08')
+box('Textile equipment plinth',(-7.32,-10.6,.17),(4.40,3.18,.22),'dark',.035)
+box('Textile cell deck',(-7.32,-10.6,.30),(4.34,3.12,.09),'white',.025)
+tx=-7.96
+# Two side frames expose the textile path between them.
+for xx in [tx-1.25,tx+1.25]:
+    box('Loom leveling foot',(xx,-10.55,.42),(.42,2.62,.18),'dark',.022)
+    box('Loom side housing',(xx,-10.55,.91),(.34,2.46,.87),'white',.045)
+    box('Loom side service cover',(xx,-11.79,.92),(.28,.04,.57),'blue',.018)
+    for yy in [-9.48,-11.40]:
+        box('Loom upright',(xx,yy,1.66),(.13,.14,1.45),'steel',.012)
+        cyl('Roller bearing cap',(xx,yy,1.40),.16,.11,'blue','x',24)
+    box('Upper loom side rail',(xx,-10.43,2.37),(.16,2.15,.13),'blue',.018)
+box('Loom upper bridge',(tx,-9.45,2.43),(2.65,.16,.18),'blue',.02)
+box('Loom lower crossmember',(tx,-10.30,.68),(2.50,.18,.20),'steel',.015)
+# Rear warp beam and front cloth take-up roller have exposed end flanges.
+for yy,zz,rr,mat in [(-9.60,1.42,.33,'yarn'),(-11.54,1.13,.35,'fabric')]:
+    cyl('Warp yarn beam' if mat=='yarn' else 'Fabric take-up roll',(tx,yy,zz),rr,2.18,mat,'x',48)
+    cyl('Loom roller spindle',(tx,yy,zz),.065,2.91,'steel','x')
+    for xx in [tx-1.12,tx+1.12]:
+        cyl('Roller end flange',(xx,yy,zz),rr+.055,.065,'blue','x')
+        torus('Roller concentric rim',(xx,yy,zz),rr-.055,.014,'steel','x')
+# Two heddle frames, a fine reed, and alternating visible warp threads.
+for yy,zz in [(-10.12,1.94),(-10.43,1.80)]:
+    for z in [zz-.29,zz+.29]:box('Heddle frame bar',(tx,yy,z),(2.18,.055,.055),'steel',.008)
+    for xx in [tx-1.07,tx+1.07]:box('Heddle frame side',(xx,yy,zz),(.045,.055,.60),'steel',.006)
+for i in range(36):
+    xx=tx-1.02+i*2.04/35
+    mat='yarn_blue' if i%9 in [0,1] else 'yarn'
+    pipe('Threaded warp yarn',[(xx,-9.60,1.76),(xx,-10.12,2.02 if i%2 else 1.83),(xx,-10.43,1.72 if i%2 else 1.91),(xx,-10.81,1.55)],.009,mat)
+    box('Reed dent',(xx,-10.72,1.75),(.009,.025,.43),'steel',0)
+box('Reed top beam',(tx,-10.72,1.98),(2.24,.08,.07),'blue',.009)
+box('Reed lower beam',(tx,-10.72,1.51),(2.24,.08,.07),'steel',.008)
+# The continuous cloth sheet bends over the take-up roll; stripes reveal its weave.
+cloth_path=[(-10.81,1.55),(-11.15,1.53)]+[(-11.54-.37*math.sin(i*math.pi/16),1.13+.37*math.cos(i*math.pi/16)) for i in range(13)]
+verts=[(xx,yy,zz) for yy,zz in cloth_path for xx in [tx-1.04,tx+1.04]]
+faces=[(2*i+2,2*i+3,2*i+1,2*i) for i in range(len(cloth_path)-1)]
+mesh=bpy.data.meshes.new('Woven fabric sheet');mesh.from_pydata(verts,[],faces);mesh.update()
+cloth=bpy.data.objects.new('Woven fabric sheet',mesh);bpy.context.collection.objects.link(cloth);finish(cloth,'Woven fabric sheet','fabric')
+solid=cloth.modifiers.new('Cloth thickness','SOLIDIFY');solid.thickness=.012
+bpy.context.view_layer.objects.active=cloth;cloth.select_set(True);bpy.ops.object.modifier_apply(modifier=solid.name);cloth.select_set(False)
+for i in range(15):
+    xx=tx-.97+i*1.94/14
+    pipe('Fabric warp stripe',[(xx,yy-.006,zz+.011) for yy,zz in cloth_path],.006,'yarn')
+for i in range(9):
+    t=i/8;yy=-10.84-.67*t;zz=1.559-.06*t
+    pipe('Fabric weft stripe',[(tx-1.035,yy,zz),(tx+1.035,yy,zz)],.005,'yarn')
+for yy,zz in cloth_path[3::2]:
+    pipe('Woven weft around take-up roll',[(tx-1.035,yy-.009,zz+.008),(tx+1.035,yy-.009,zz+.008)],.005,'yarn')
+# Side drive, visible handwheel and physical controls.
+box('Loom drive cover',(-6.61,-10.54,1.13),(.22,.79,.63),'blue',.035)
+torus('Loom handwheel',(-6.46,-10.54,1.14),.25,.033,'dark','x')
+for a in [0,math.tau/3,math.tau*2/3]:
+    pipe('Handwheel spoke',[(-6.46,-10.54,1.14),(-6.46,-10.54+math.cos(a)*.23,1.14+math.sin(a)*.23)],.018,'steel')
+box('Loom front fascia',(tx,-11.86,.61),(2.56,.07,.24),'blue',.02)
+textmesh('织造  /  WEAVING',(tx,-11.906,.566),.14,'white',(math.pi/2,0,0))
+# Compact creel: two shelves of cotton cones with top guide eyelets.
+cx=-5.82
+box('Yarn creel base',(cx,-9.66,.42),(.86,.71,.16),'blue',.025)
+for xx in [cx-.37,cx+.37]:box('Creel upright',(xx,-9.56,1.47),(.055,.055,2.14),'steel',.006)
+for zz in [1.08,1.82]:
+    box('Creel spool shelf',(cx,-9.65,zz),(.89,.49,.055),'white',.01)
+    for j,xx in enumerate([cx-.22,cx+.22]):
+        cyl('Yarn cone spindle',(xx,-9.67,zz+.29),.028,.58,'steel')
+        cyl('Yarn cone foot',(xx,-9.67,zz+.06),.17,.05,'dark')
+        bpy.ops.mesh.primitive_cone_add(vertices=32,radius1=.15,radius2=.075,depth=.43,location=(xx,-9.67,zz+.29))
+        finish(bpy.context.object,'Cotton cone package','yarn' if j==0 else 'yarn_blue')
+        for k in range(7):torus('Cone yarn turns',(xx,-9.67,zz+.10+k*.05),.144-k*.0087,.004,'yarn' if j==0 else 'yarn_blue')
+box('Creel guide rail',(cx,-9.56,2.58),(.87,.065,.065),'steel',.006)
+for xx in [cx-.22,cx+.22]:
+    torus('Thread guide eye',(xx,-9.66,2.64),.046,.012,'steel','y')
+    pipe('Creel yarn guide',[(xx,-9.67,2.33),(xx,-9.66,2.64),(xx-.15,-9.45,2.64)],.007,'yarn')
+# A dedicated process terminal displays the three illustrative stages.
+box('Textile console foot',(-5.81,-11.32,.43),(.84,.75,.16),'dark',.024)
+box('Textile console pedestal',(-5.81,-11.25,.98),(.48,.48,1.02),'blue',.035)
+box('Textile control desk',(-5.81,-11.36,1.49),(.99,.72,.12),'white',.027)
+box('Textile display stem',(-5.81,-11.14,1.81),(.07,.07,.61),'steel',.009)
+box('Process HMI bezel',(-5.81,-11.16,2.07),(1.00,.12,.88),'dark',.028)
+box('Process HMI screen',(-5.81,-11.233,2.07),(.89,.02,.77),'screen',.01)
+textmesh('工艺流程',(-5.81,-11.25,2.30),.125,'white',(math.pi/2,0,0))
+for i,label in enumerate(['经纱','织造','卷取']):
+    zz=2.13-i*.15
+    cyl('Process stage indicator',(-6.13,-11.262,zz),.022,.012,'cyan' if i==1 else 'steel','y',12)
+    textmesh(label,(-5.88,-11.264,zz-.036),.083,'cyan' if i==1 else 'white',(math.pi/2,0,0))
+    box('Process recipe bar',(-5.55,-11.266,zz),(.19,.012,.033),'cyan' if i==1 else 'steel',.003)
+box('HMI touch controls',(-5.89,-11.48,1.56),(.56,.24,.025),'screen',.008)
+for i in range(3):box('Touch key',(-6.06+i*.16,-11.48,1.577),(.11,.14,.01),'cyan',.004)
+cyl('Emergency stop collar',(-5.45,-11.48,1.565),.078,.04,'yellow')
+cyl('Emergency stop button',(-5.45,-11.48,1.61),.052,.06,'red')
+# Full name on a physical overhead sign, with clear front visitor space.
+for xx in [-9.39,-5.25]:box('Textile identity post',(xx,-9.06,1.75),(.06,.06,2.84),'steel',.008)
+box('Textile system header',(-7.32,-9.06,3.18),(4.28,.11,.40),'blue',.025)
+textmesh('纺织装备工艺交互系统',(-7.32,-9.128,3.15),.24,'white',(math.pi/2,0,0))
+textmesh('TEXTILE  /  PROCESS  /  INTERACTION',(-7.32,-9.13,3.04),.078,'yarn',(math.pi/2,0,0))
+
 # Reserved cells remain sealed until future modules are commissioned.
 CURRENT='future_west';closed_area(-7.32,-4.17,4.18,3.1,2.32,'partition')
-CURRENT='future_southwest';closed_area(-7.32,-10.6,4.18,3.1,2.32,'curtain')
 
 CURRENT='architecture'
 for x,y in [(-10,-7.3),(-10,7.5),(10.1,7.3),(10,-5.9),(1.2,-7.6),(-10,-14.3),(10,-14.3)]:plant(x,y)
@@ -694,7 +792,7 @@ for (module,mat),objects in groups.items():
     if module not in roots:
         root=bpy.data.objects.new('station_'+module,None);bpy.context.collection.objects.link(root);root['module']=module;roots[module]=root
         root['availability']='coming_soon' if module.startswith('future_') else 'open'
-        root['purpose']={'products':'剖切电机样机、转子端盖与研发看板','knowledge':'资料书架与图纸阅读台','toolbox':'双屏设计终端与工具墙','winding':'绕线夹具与铜线卷盘','decision':'数据大屏、决策控制台与服务器机柜','electromagnetic':'磁极剖面、磁力线示意与电磁仿真终端','future_west':'封闭安全隔离墙与顶盖','future_southwest':'封闭帘幕、顶盖与警示护栏','direct-drive':'中空环形直驱电机、盘式样机与选型终端'}.get(module,'车间基础设施')
+        root['purpose']={'products':'剖切电机样机、转子端盖与研发看板','knowledge':'资料书架与图纸阅读台','toolbox':'双屏设计终端与工具墙','winding':'绕线夹具与铜线卷盘','decision':'数据大屏、决策控制台与服务器机柜','electromagnetic':'磁极剖面、磁力线示意与电磁仿真终端','future_west':'封闭安全隔离墙与顶盖','direct-drive':'中空环形直驱电机、盘式样机与选型终端','textile':'织机与布卷、经纱及纱筒架、工艺触控台'}.get(module,'车间基础设施')
     bpy.ops.object.select_all(action='DESELECT')
     for o in objects:o.select_set(True)
     bpy.context.view_layer.objects.active=objects[0];bpy.ops.object.join();o=bpy.context.object;o.name=module+'__'+mat.replace(' ','_');o.parent=roots[module]
@@ -788,3 +886,11 @@ if '--direct-drive-detail' in __import__('sys').argv:
     cam.location=(12,-19,7);cam.rotation_euler=(Vector((6.7,-10.6,1.72))-cam.location).to_track_quat('-Z','Y').to_euler();cam.data.ortho_scale=6.8
     scene.render.resolution_x=1400;scene.render.resolution_y=1100
     scene.render.filepath=os.path.join(ROOT,'direct-drive-detail.png');bpy.ops.render.render(write_still=True)
+
+if '--textile-detail' in __import__('sys').argv:
+    for module,root in roots.items():
+        for o in root.children_recursive:o.hide_render=module!='textile'
+    for o in engineer.children_recursive:o.hide_render=True
+    cam.location=(-1.4,-19.5,7.1);cam.rotation_euler=(Vector((-7.32,-10.6,1.72))-cam.location).to_track_quat('-Z','Y').to_euler();cam.data.ortho_scale=7.6
+    scene.render.resolution_x=1400;scene.render.resolution_y=1100
+    scene.render.filepath=os.path.join(ROOT,'textile-detail.png');bpy.ops.render.render(write_still=True)

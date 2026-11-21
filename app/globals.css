@@ -44,7 +44,7 @@
 
 .dock-module.long-module>span:not(.dock-icon)>span{display:block}
 
-/* Seven destinations retain readable names on tablet-sized displays. */
+/* Eight destinations retain readable names on tablet-sized displays. */
 @media(max-width:1300px){.dock-end.upcoming-caption{display:none}}
 @media(min-width:701px) and (max-width:1300px){.dock-caption,.dock-end{display:none}.module-footer{padding-inline:20px;gap:10px}.module-dock{gap:5px}.module-dock .dock-module{min-width:0;gap:7px;padding-inline:8px}.dock-module>span:not(.dock-icon){font-size:13px}}
-@media(min-width:701px) and (max-width:1100px){.module-dock{justify-content:flex-start;overflow-x:auto;scrollbar-width:none}.module-dock .dock-module{flex:0 0 135px}.module-dock .dock-module.long-module{flex-basis:153px}}
+@media(min-width:701px) and (max-width:1300px){.module-dock{justify-content:flex-start;overflow-x:auto;scrollbar-width:none}.module-dock .dock-module{flex:0 0 135px}.module-dock .dock-module.long-module{flex-basis:153px}}

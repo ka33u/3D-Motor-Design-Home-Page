@@ -9,7 +9,7 @@ export const obstacles = [
   [-1.52,2.12,-6.72,-3.40], // Data display wall, console, server rack and operator chair
   [-9.55,-5.09,2.49,6.22], // Closed safety enclosure including its front barrier
   [-3.5,1.75,8.82,12.42], // Electromagnetic bench, magnetic model and simulation console
-  [-9.55,-5.09,8.92,12.65], // New opaque curtain enclosure and barrier
+  [-9.55,-5.09,8.92,12.25], // Textile loom, yarn creel and process terminal
   [4.24,9.16,8.95,12.20], // Direct-drive selection bench, motor samples and terminal
   [-10.3,-9.7,7.0,7.6],[-10.3,-9.7,-7.8,-7.2],
   [9.8,10.4,-7.6,-7.0],[9.7,10.3,5.6,6.2],[.9,1.5,7.3,7.9],
