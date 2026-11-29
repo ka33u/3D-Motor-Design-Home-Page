@@ -1,9 +1,23 @@
 import type { Metadata } from 'next';
+import { PortalNav, PortalFooter } from '@/components/portal-nav';
+import { brandName, brandMark } from '@/lib/brand';
 import './globals.css';
+import './portal.css';
+
 export const metadata: Metadata = {
-  title: '机造空间 · 电机研发工作室',
-  description: '走进电机研发车间，探索新品管理、设计知识库与绕组工作台。点击设备，让工程师带你前往。',
+  title: brandName,
+  applicationName: brandName,
+  icons: { icon: { url: brandMark, type: 'image/svg+xml' } },
+  description: '从新品立项、电磁与绕组设计，到直驱选型和制造工艺，一站访问电机研发系统。',
 };
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="zh-CN"><body>{children}</body></html>;
+  return (
+    <html lang="zh-CN"><body id="top">
+      <a className="portal-skip" href="#main">跳到主要内容</a>
+      <PortalNav />
+      {children}
+      <PortalFooter />
+    </body></html>
+  );
 }

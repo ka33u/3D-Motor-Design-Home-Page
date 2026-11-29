@@ -1,6 +1,8 @@
 'use client';
+import './workshop-home.css';
+import { brandName, brandMark } from '@/lib/brand';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDownRight, ArrowRight, RotateCcw, Plus, Minus, MoveUpRight, MousePointer2, Footprints, Box, BookOpen, Orbit, Wrench, LockKeyhole, ChartNoAxesCombined, Magnet, CircleGauge, Spool, X, LoaderCircle, Move, ChevronRight, Hexagon } from 'lucide-react';
+import { ArrowDownRight, ArrowRight, RotateCcw, Plus, Minus, MoveUpRight, MousePointer2, Footprints, Box, BookOpen, Orbit, Wrench, LockKeyhole, ChartNoAxesCombined, Magnet, CircleGauge, Spool, X, LoaderCircle, Move, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { modules, reservedZones, type ModuleId, type ZoneId } from '@/lib/modules';
 import type { WorkshopAPI, JourneyState } from '@/lib/workshop-engine';
@@ -26,7 +28,7 @@ export default function WorkshopHome(){
   const select=(id:ModuleId)=>api.current?.select(id);
   return <main className="workshop-home">
     <header className="site-header">
-      <a className="brand" href="/" aria-label="机造空间首页"><span className="brand-symbol"><Hexagon size={23} strokeWidth={1.7}/><span/></span><span>机造空间<small>MOTOR WORKSPACE</small></span></a>
+      <a className="brand" href="/" aria-label={brandName + '首页'}><picture><img src={brandMark} width={38} height={38} alt="" /></picture><span>{brandName}</span></a>
       <div className="header-location"><span className="header-line"/><span>研发车间</span><ChevronRight size={13}/><span className="muted">空间主页</span></div>
       <div className="header-end"><span className="live-label"><i/>交互漫游</span><span className="avatar">研</span></div>
     </header>

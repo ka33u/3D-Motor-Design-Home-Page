@@ -1,8 +1,13 @@
+/* oxlint-disable next/no-html-link-for-pages -- The portal uses native document navigation and browser view transitions. */
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, ArrowUpRight, Hexagon, ChevronRight, CircleCheck, Layers, BookOpen, Workflow } from 'lucide-react';
-import { getModule, modules } from '@/lib/modules';
-const content:Record<string,{heading:string,items:{title:string,tag:string,text:string}[]}>={
+import { ChevronLeft } from 'lucide-react';
+import SystemArt from '@/components/system-art';
+import { catalog, findSystem, type ModuleId } from '@/lib/catalog';
+import { brandName } from '@/lib/brand';
+import './module.css';
+
+const content:Record<ModuleId,{heading:string,items:{title:string,tag:string,text:string}[]}>={
   products:{heading:'从立项到交付，让新品有迹可循',items:[
     {title:'需求与立项',tag:'概念阶段',text:'整理应用场景、性能目标与研发范围，形成清晰的产品需求。'},
     {title:'方案与样机',tag:'开发阶段',text:'关联电磁方案、结构设计和样机版本，让每次迭代都有依据。'},
@@ -44,18 +49,42 @@ const content:Record<string,{heading:string,items:{title:string,tag:string,text:
     {title:'方案校核',tag:'工程校核',text:'整理尺寸、结构与工艺约束的核对项目，为设计评审提供清晰的检查依据。'},
   ]},
 };
-export function generateStaticParams(){return modules.map(m=>({id:m.id}));}
-export async function generateMetadata({params}:{params:Promise<{id:string}>}):Promise<Metadata>{const {id}=await params;const m=getModule(id);return{title:m?`${m.title} · 机造空间`:'未找到模块 · 机造空间',description:m?.description};}
-export default async function ModulePage({params}:{params:Promise<{id:string}>}){
-  const {id}=await params;const m=getModule(id);if(!m)notFound();const data=content[m.id];const symbols=[Layers,BookOpen,Workflow];
-  return <main className="module-page">
-    <header className="site-header"><a className="brand" href="/"><span className="brand-symbol"><Hexagon size={23}/><span/></span><span>机造空间<small>MOTOR WORKSPACE</small></span></a><div className="header-location"><a href="/">研发车间</a><ChevronRight size={13}/><span>{m.title}</span></div><div className="header-end"><span className="demo-pill">演示空间</span></div></header>
-    <div className="module-content"><a className="back-link" href="/"><ArrowLeft size={16}/>返回 3D 车间</a>
-      <section className="module-hero"><div className="module-title"><p className="eyebrow">WORKSPACE {m.number} / {m.english}</p><h1>{m.title}<span>。</span></h1><p>{m.description}</p><div className="module-connected"><CircleCheck size={15}/>已从研发车间进入</div></div><div className="module-big-number" aria-hidden="true">{m.number}<span>WORKSPACE</span></div></section>
-      <div className="module-section-title"><h2>{data.heading}</h2><span>工作内容</span></div>
-      <section className="work-cards" aria-label="模块内容示例">{data.items.map((item,i)=>{const Icon=symbols[i];return <article className="work-card" key={item.title}><div className="work-card-top"><span><Icon size={24} strokeWidth={1.4}/></span><small>0{i+1}</small></div><span className="work-card-tag">{item.tag}</span><h3>{item.title}</h3><p>{item.text}</p></article>;})}</section>
-      <p className="demo-notice"><span/>当前为示例副页，尚未接入实际业务数据。</p>
-      <section className="other-workspaces"><div><span className="eyebrow">CONTINUE EXPLORING</span><h2>下一站，去哪里？</h2></div><div>{modules.filter(o=>o.id!==id).map(o=><a href={o.href} key={o.id}><small>{o.number}</small>{o.title}<ArrowUpRight size={16}/></a>)}</div></section>
-    </div><footer className="module-page-footer"><span>机造空间 / MOTOR WORKSPACE</span><a href="/">回到车间<ArrowUpRight size={13}/></a></footer>
-  </main>;
+
+type RouteProps = { params: Promise<{ id: string }> };
+
+export function generateStaticParams() {
+  return catalog.map(({ id }) => ({ id }));
+}
+
+export async function generateMetadata({ params }: RouteProps): Promise<Metadata> {
+  const item = findSystem((await params).id);
+  return { title: (item?.title ?? '未找到模块') + ' · ' + brandName, description: item?.description };
+}
+
+export default async function ModulePage({ params }: RouteProps) {
+  const item = findSystem((await params).id);
+  if (!item) notFound();
+  const data = content[item.id];
+  const titleParts = item.title.split(/(?=选型工作台|数据与决策平台|工艺交互系统)/);
+
+  return (
+    <main className="system-page" id="main">
+      <div className="system-intro">
+        <div className="system-intro-inner">
+          <a className="back-link" href="/"><ChevronLeft size={16} aria-hidden="true" />返回首页</a>
+          <div className="system-hero">
+            <div><p className="system-category">{item.group}</p><h1>{titleParts.map(part => <span key={part}>{part}</span>)}</h1><p>{item.description}</p></div>
+            <SystemArt item={item} priority className={'system-photo photo-' + item.id} />
+          </div>
+        </div>
+      </div>
+      <section className="system-work" aria-labelledby="work-title">
+        <h2 id="work-title">{data.heading}</h2>
+        <div className="work-topics">{data.items.map(topic =>
+          <article key={topic.title}><p className="topic-tag">{topic.tag}</p><h3>{topic.title}</h3><p>{topic.text}</p></article>
+        )}</div>
+        <p className="system-notice">当前为示例副页，尚未接入实际业务数据。</p>
+      </section>
+    </main>
+  );
 }
